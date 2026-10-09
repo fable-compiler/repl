@@ -1,0 +1,56 @@
+/* Block: target-option - a compilation target row, in the popover and in settings. */
+.target-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: var(--space-3) 9px;
+    text-align: left;
+}
+
+.target-option__short {
+    flex: none;
+    width: 32px;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    /* Matches the name's line box so the code sits on the name, not between the lines. */
+    line-height: 18px;
+    color: var(--ink-3);
+}
+
+.target-option--active .target-option__short {
+    color: var(--accent);
+}
+
+.target-option__text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 1px;
+}
+
+.target-option__name {
+    font-size: var(--text-sm);
+    line-height: 18px;
+    color: var(--ink);
+}
+
+.target-option--active .target-option__name {
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.target-option__note {
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--ink-2);
+}
+
+.target-option__runs-dot {
+    flex: none;
+    width: var(--space-2);
+    height: var(--space-2);
+    margin-top: 5px;
+    border-radius: 50%;
+    background: var(--success);
+}

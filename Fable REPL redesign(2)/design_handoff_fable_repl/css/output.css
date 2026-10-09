@@ -1,0 +1,120 @@
+/* Block: output — mix .panel onto the root element.
+   --output-basis is written by the vertical drag handler. */
+.output {
+  flex: 0 1 auto;
+  flex-basis: var(--output-basis, 420px);
+  min-height: 140px;
+  max-height: 64%;
+}
+
+.output__title {
+  flex: none;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.output__preview {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.output__preview-card {
+  display: grid;
+  gap: var(--space-5);
+  place-items: center;
+  padding: var(--space-7) 32px;
+  background: var(--surface);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-panel);
+}
+
+.output__preview-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+
+/* Target cannot run in the browser. */
+.output__notice {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  border-bottom: var(--border-width) solid var(--line);
+  background: var(--tint-warning);
+  text-align: center;
+}
+
+.output__notice-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.output__notice-text {
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* Compilation failed: scrolls from the top, never clips its actions. */
+.output__failure {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: var(--space-6);
+  background: color-mix(in oklab, var(--danger) 5%, var(--surface-2));
+}
+
+.output__failure-card {
+  max-width: 420px;
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+  padding: 20px;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border-danger);
+  border-radius: var(--radius-xl);
+}
+
+.output__failure-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--danger);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.output__failure-timing {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.output__failure-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.output__generated {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4) 0;
+}

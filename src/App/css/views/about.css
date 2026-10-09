@@ -1,0 +1,43 @@
+/* Block: about */
+.about {
+    padding: var(--space-4);
+}
+
+.about__intro {
+    margin: 0 0 var(--space-5);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+.about__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
+    border-top: var(--border-width) solid var(--line);
+}
+
+.about__label {
+    font-size: var(--text-sm);
+    color: var(--ink);
+}
+
+.about__value {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+
+.about__links {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+}
+
+.about__link {
+    font-size: var(--text-sm);
+    color: var(--accent);
+}

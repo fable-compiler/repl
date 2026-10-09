@@ -1,0 +1,21 @@
+/* Block: code - the generated-code panel. */
+.code {
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    line-height: var(--leading-code);
+    color: var(--ink);
+}
+
+.code__token--keyword {
+    color: var(--syntax-keyword);
+    font-weight: 500;
+}
+.code__token--string {
+    color: var(--syntax-string);
+}
+.code__token--number {
+    color: var(--syntax-number);
+}
+.code__token--type {
+    color: var(--syntax-type);
+}

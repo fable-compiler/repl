@@ -1,0 +1,132 @@
+/* Block: header */
+.header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  padding: 9px var(--space-5);
+  background: var(--brand);
+  color: #fff;
+  min-width: 0;
+  /* own stacking context, and NO overflow — popovers must escape */
+  position: relative;
+  z-index: var(--z-header);
+}
+
+.header__lockup {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.header__wordmark {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.header__product {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  color: #fff;
+}
+
+.header__version {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-sm);
+  padding: var(--space-0) var(--space-2);
+  white-space: nowrap;
+}
+
+.header__group {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.header__group--utilities {
+  gap: var(--space-2);
+}
+
+.header__link {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: var(--toolbar-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.header__link:hover {
+  background: rgba(255, 255, 255, 0.16);
+  text-decoration: none;
+}
+
+.header__link:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.header__target-anchor {
+  flex: none;
+  position: relative;
+}
+
+/* Target chip — opens the target menu. */
+.header__chip {
+  position: relative;
+  z-index: calc(var(--z-popover-scrim) + 1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--toolbar-height);
+  padding: 0 11px;
+  border: var(--border-width) solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.header__chip:hover,
+.header__chip--open {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.header__chip:active {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.header__chip-label {
+  color: #fff;
+}
+
+.header__chip-value {
+  font-weight: 600;
+}
+
+.header__dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--warning);
+}
+
+.header__dot--runnable {
+  background: var(--success);
+}

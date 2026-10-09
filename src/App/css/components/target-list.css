@@ -1,0 +1,5 @@
+/* Block: target-list - container for target-option rows. */
+.target-list {
+    display: grid;
+    gap: 1px;
+}

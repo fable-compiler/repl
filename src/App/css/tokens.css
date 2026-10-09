@@ -1,0 +1,166 @@
+:root {
+    /* brand */
+    --brand: #1570cc; /* header bar - white text passes AA on this */
+    --brand-deep: #0f5aa8; /* inset pills in the bar, and text on white pills */
+    --brand-vivid: #2e9bff; /* fable.io blue - NON-TEXT use only */
+    --brand-pink: #f7b2c2; /* hairline above the bar */
+
+    /* surfaces */
+    --bg: #f2f6fb;
+    --surface: #ffffff;
+    --surface-2: #eaf1fa;
+    --line: #d6e2f0; /* separators - decorative, no contrast floor */
+    --line-strong: #5385c0; /* a border that is a control's only boundary */
+
+    /* ink */
+    --ink: #101b28;
+    --ink-2: #4f6070;
+    --ink-3: #5d6d83;
+
+    /* semantic */
+    --accent: #0f66c2;
+    --accent-ink: #ffffff;
+    --success: #187744;
+    --danger: #c4342a;
+    --warning: #8f6208;
+
+    /* focus */
+    --focus-ring: var(--accent);
+    --focus-ring-on-brand: #ffffff;
+    --rule-on-brand: rgba(255, 255, 255, 0.7);
+
+    /* syntax */
+    --syntax-keyword: var(--accent);
+    --syntax-string: #a65a17;
+    --syntax-number: #8a3fa0;
+    --syntax-comment: #5c6b7d;
+    --syntax-type: #0d7a6d;
+    --syntax-function: #4b4fc9;
+    --syntax-value: #294a7a;
+    --syntax-property: #1f6b45;
+
+    /* tinted fills, derived so they track the theme */
+    --tint-accent: color-mix(in oklab, var(--accent) 9%, transparent);
+    --tint-accent-strong: color-mix(in oklab, var(--accent) 14%, transparent);
+    --tint-danger: color-mix(in oklab, var(--danger) 9%, transparent);
+    --tint-danger-strong: color-mix(in oklab, var(--danger) 16%, transparent);
+    --tint-warning: color-mix(in oklab, var(--warning) 12%, transparent);
+    --tint-success: color-mix(in oklab, var(--success) 10%, transparent);
+    --border-accent: color-mix(in oklab, var(--accent) 45%, var(--line));
+    --border-danger: color-mix(in oklab, var(--danger) 40%, var(--line));
+
+    /* type */
+    --font-sans:
+        "Public Sans Variable", "Public Sans", system-ui, -apple-system,
+        sans-serif;
+    --font-mono:
+        "JetBrains Mono Variable", "JetBrains Mono", ui-monospace,
+        SFMono-Regular, monospace;
+    --text-2xs: 0.625rem; /* 10px  - pills, badges */
+    --text-xs: 0.688rem; /* 11px  - helper text, meta */
+    --text-sm: 0.781rem; /* 12.5px - UI default */
+    --text-code: 0.781rem; /* 12.5px - editor */
+    --text-md: 0.813rem; /* 13px  - buttons */
+    --text-lg: 0.938rem; /* 15px  - dialog titles */
+    --text-xl: 1.188rem; /* 19px  - wordmark */
+    --text-display: 2.625rem; /* 42px - preview counter */
+    --leading-ui: 1.45;
+    --leading-code: 1.7;
+    --tracking-caps: 0.06em;
+
+    /* space */
+    --space-0: 2px;
+    --space-1: 4px;
+    --space-2: 6px;
+    --space-3: 8px;
+    --space-4: 10px;
+    --space-5: 14px;
+    --space-6: 18px;
+    --space-7: 24px;
+
+    /* shape */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --radius-xl: 14px;
+    --radius-pill: 20px;
+    --border-width: 1px;
+
+    /* elevation */
+    --shadow-panel:
+        0 1px 2px rgba(16, 27, 40, 0.06),
+        0 10px 26px -14px rgba(16, 27, 40, 0.2);
+    --shadow-popover: 0 18px 44px -16px rgba(16, 27, 40, 0.45);
+    --shadow-dialog: 0 24px 64px -16px rgba(16, 27, 40, 0.5);
+
+    /* chrome metrics */
+    --rail-width: 50px;
+    --side-panel-width: 272px;
+    --toolbar-height: 30px;
+    --panel-header-height: 38px;
+    --control-height: 32px;
+    --icon-size: 16px;
+    --grip-size: 7px;
+    --scrim: rgba(10, 14, 18, 0.5);
+
+    /* z */
+    --z-grip: 2;
+    --z-header: 30;
+    --z-popover-scrim: 35;
+    --z-popover: 40;
+    --z-dialog: 45;
+
+    /* motion */
+    --ease: cubic-bezier(0.2, 0, 0.2, 1);
+    --duration-fast: 120ms;
+    --duration: 160ms;
+}
+
+[data-theme="dark"] {
+    --brand: #1a6dc7;
+    --brand-deep: #155ca8;
+    --brand-vivid: #2e9bff;
+    --brand-pink: #e59fb0;
+
+    --bg: #0b111a;
+    --surface: #131b26;
+    --surface-2: #1b2532;
+    --line: #243040;
+    --line-strong: #6280a7;
+
+    --ink: #e8eef6;
+    --ink-2: #9aabbd;
+    --ink-3: #8695a9;
+
+    --accent: #7cc0ff;
+    --accent-ink: #08131f;
+    --success: #8ed08a;
+    --danger: #ff8d7e;
+    --warning: #e8b658;
+
+    --focus-ring: var(--accent);
+    --focus-ring-on-brand: #ffffff;
+    --rule-on-brand: rgba(255, 255, 255, 0.7);
+
+    --syntax-keyword: var(--accent);
+    --syntax-string: #e0b982;
+    --syntax-number: #dda6ea;
+    --syntax-comment: #8695a9;
+    --syntax-type: #6fd3c4;
+    --syntax-function: #aab0ff;
+    --syntax-value: #9fc1ff;
+    --syntax-property: #8fd4a6;
+
+    --shadow-panel:
+        0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 30px -16px rgba(0, 0, 0, 0.6);
+    --shadow-popover: 0 18px 44px -16px rgba(0, 0, 0, 0.7);
+    --shadow-dialog: 0 24px 64px -16px rgba(0, 0, 0, 0.75);
+    --scrim: rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration-fast: 0ms;
+        --duration: 0ms;
+    }
+}

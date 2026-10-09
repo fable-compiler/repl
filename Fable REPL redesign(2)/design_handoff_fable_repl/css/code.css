@@ -1,0 +1,32 @@
+/* Block: code — shared by the editor and the generated-code panel. */
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: var(--leading-code);
+  color: var(--ink);
+}
+
+.code__line {
+  display: flex;
+  min-height: 20px;
+}
+
+.code__number {
+  flex: none;
+  width: 44px;
+  padding-right: var(--space-5);
+  text-align: right;
+  color: var(--ink-3);
+  user-select: none;
+}
+
+.code__source {
+  white-space: pre;
+  padding-right: var(--space-6);
+}
+
+.code__token--keyword { color: var(--syntax-keyword); font-weight: 500; }
+.code__token--string { color: var(--syntax-string); }
+.code__token--number { color: var(--syntax-number); }
+.code__token--comment { color: var(--syntax-comment); }
+.code__token--type { color: var(--syntax-type); }

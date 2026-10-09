@@ -1,0 +1,122 @@
+/* Block: target-menu */
+.target-menu__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-popover-scrim);
+}
+
+.target-menu {
+  position: absolute;
+  top: calc(var(--toolbar-height) + var(--space-2));
+  right: 0;
+  width: 300px;
+  z-index: var(--z-popover);
+  overflow: hidden;
+  background: var(--surface);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+  color: var(--ink);
+}
+
+.target-menu__heading {
+  padding: 9px var(--space-5);
+  border-bottom: var(--border-width) solid var(--line);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.target-menu__list {
+  padding: var(--space-1);
+}
+
+.target-menu__option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: var(--space-3) 9px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.target-menu__option:hover {
+  background: var(--surface-2);
+}
+
+.target-menu__option:active {
+  background: var(--line);
+}
+
+.target-menu__option--active {
+  background: var(--surface-2);
+}
+
+.target-menu__short {
+  flex: none;
+  width: 32px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.target-menu__option--active .target-menu__short {
+  color: var(--accent);
+}
+
+.target-menu__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.target-menu__name {
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.target-menu__option--active .target-menu__name {
+  font-weight: 600;
+}
+
+.target-menu__note {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.target-menu__runs-dot {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.target-menu__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  border-top: var(--border-width) solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.target-menu__footer:hover {
+  background: var(--line);
+}

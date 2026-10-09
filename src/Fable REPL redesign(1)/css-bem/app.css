@@ -1,0 +1,74 @@
+/* Block: repl — the application shell. */
+.repl {
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.repl__hairline {
+  flex: none;
+  height: 3px;
+  background: var(--brand-pink);
+}
+
+.repl__workbench {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  position: relative;
+}
+
+.repl__main {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+/* --split-left / --split-right are written by the drag handler. */
+.repl__column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.repl__column--editor {
+  flex: var(--split-left, 0.52) 1 0;
+}
+
+.repl__column--output {
+  flex: var(--split-right, 0.48) 1 0;
+  gap: var(--space-4);
+}
+
+.repl__grip {
+  flex: none;
+  z-index: var(--z-grip);
+  background: transparent;
+  border-radius: var(--radius-sm);
+  transition: background var(--duration-fast) var(--ease);
+}
+
+.repl__grip:hover {
+  background: var(--line);
+}
+
+/* between editor and output column */
+.repl__grip--vertical {
+  align-self: stretch;
+  width: var(--grip-size);
+  margin: 0 calc(var(--grip-size) * -1.3);
+  cursor: col-resize;
+}
+
+/* between output and console */
+.repl__grip--horizontal {
+  height: var(--grip-size);
+  margin: calc(var(--grip-size) * -1.3) 0;
+  cursor: row-resize;
+}

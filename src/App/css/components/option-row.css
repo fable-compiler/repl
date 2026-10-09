@@ -1,0 +1,32 @@
+/* Block: option-row - the chrome every pickable row in a popover or panel shares. The rows
+   differ only in what they lay out inside, which each block below does for itself. */
+:is(.target-option, .preset-option, .examples__item) {
+    width: 100%;
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    cursor: pointer;
+    transition:
+        background var(--duration-fast) var(--ease),
+        border-color var(--duration-fast) var(--ease);
+}
+
+:is(.target-option, .preset-option, .examples__item):hover {
+    background: var(--surface-2);
+    border-color: var(--line);
+}
+
+:is(.target-option, .preset-option, .examples__item):active {
+    background: var(--tint-accent-strong);
+}
+
+/* After :hover, so the row that is loaded keeps saying so under the cursor. */
+:is(.target-option--active, .preset-option--active, .examples__item--active),
+:is(
+    .target-option--active,
+    .preset-option--active,
+    .examples__item--active
+):hover {
+    background: var(--tint-accent);
+    border-color: var(--border-accent);
+}

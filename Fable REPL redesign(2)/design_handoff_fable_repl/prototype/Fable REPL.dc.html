@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root{--sans:'Public Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--brand:#1570cc;--brand-deep:#0f5aa8;--brand-pink:#f7b2c2;--bg:#f2f6fb;--surface:#fff;--surface2:#eaf1fa;--line:#d6e2f0;--ink:#101b28;--ink2:#4f6070;--ink3:#64748b;--accent:#0f66c2;--accent-ink:#fff;--lime:#197a46;--red:#c4342a;--amber:#8f6208;--kw:#0f66c2;--str:#a65a17;--num:#8a3fa0;--com:#5c6b7d;--typ:#0d7a6d;--shadow:0 1px 2px rgba(16,27,40,.06),0 10px 26px -14px rgba(16,27,40,.2)}
+[data-theme="dark"]{--brand-vivid:#2e9bff;--brand:#1a6dc7;--brand-deep:#155ca8;--brand-pink:#e59fb0;--bg:#0b111a;--surface:#131b26;--surface2:#1b2532;--line:#243040;--ink:#e8eef6;--ink2:#9aabbd;--ink3:#8695a9;--accent:#7cc0ff;--accent-ink:#08131f;--lime:#8ed08a;--red:#ff8d7e;--amber:#e8b658;--kw:#7cc0ff;--str:#e0b982;--num:#dda6ea;--com:#8695a9;--typ:#6fd3c4;--shadow:0 1px 2px rgba(0,0,0,.4),0 14px 30px -16px rgba(0,0,0,.6);--tint-danger-hover:color-mix(in oklab, var(--red) 12%, transparent);--tint-warn-hover:color-mix(in oklab, var(--amber) 16%, transparent);--tint-danger-hover:color-mix(in oklab, var(--red) 16%, transparent);--tint-warn-hover:color-mix(in oklab, var(--amber) 20%, transparent)}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fb;font-family:'Public Sans',system-ui,sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{transition:transform .07s ease,filter .07s ease}
+button:active:not(:disabled){transform:translateY(1px) scale(.985);filter:brightness(.92)}
+[data-theme="dark"] button:active:not(:disabled){filter:brightness(1.12)}
+</style>
+</helmet>
+<div data-theme="{{ theme }}" style="height:100vh;max-height:100vh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--sans)">
+
+  <div style="flex:none;height:3px;background:var(--brand-pink)"></div>
+
+  <header style="flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;padding:9px 14px;background:var(--brand);color:#fff;min-width:0;position:relative;z-index:30">
+    <div style="flex:none;display:flex;align-items:baseline;gap:9px">
+      <span style="font-size:19px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;color:#fff">Fable</span>
+      <span style="font-size:15px;font-weight:500;white-space:nowrap;color:#fff">REPL</span>
+      <span style="align-self:center;font-family:var(--mono);font-size:10.5px;color:#fff;background:rgba(255,255,255,.22);border-radius:5px;padding:2px 6px;white-space:nowrap">v4.24.0</span>
+    </div>
+
+    <div style="flex:none;display:flex;align-items:center;gap:8px">
+      <button onClick="{{ run }}" style="flex:none;display:flex;align-items:center;gap:7px;height:32px;padding:0 14px;border:0;border-radius:7px;background:#fff;color:var(--brand-deep);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap" style-hover="background:#fff">
+        <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.5 10.5 6 2 10.5z" fill="currentColor"></path></svg>
+        {{ runLabel }}
+        <span style="font-family:var(--mono);font-size:10px;opacity:.6">⌘⏎</span>
+      </button>
+      <button onClick="{{ share }}" style="flex:none;height:32px;padding:0 12px;border:1px solid rgba(255,255,255,.5);border-radius:7px;background:transparent;color:#fff;font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap" style-hover="background:rgba(255,255,255,.16)">Share</button>
+      <button onClick="{{ reset }}" style="flex:none;height:32px;padding:0 12px;border:1px solid rgba(255,255,255,.5);border-radius:7px;background:transparent;color:#fff;font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap" style-hover="background:rgba(255,255,255,.16)">Reset</button>
+    </div>
+
+    <div style="flex:1;min-width:8px"></div>
+
+    <div style="flex:none;display:flex;align-items:center;gap:6px">
+      <div style="flex:none;position:relative">
+        <sc-if value="{{ targetMenuOpen }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ toggleTargetMenu }}" style="position:fixed;inset:0;z-index:35"></div>
+        </sc-if>
+        <button onClick="{{ toggleTargetMenu }}" title="Choose the compilation target" style="flex:none;display:flex;align-items:center;gap:7px;height:30px;padding:0 11px;border:1px solid rgba(255,255,255,.5);border-radius:7px;background:{{ targetBtnBg }};color:#fff;font-family:var(--sans);font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;position:relative;z-index:36" style-hover="background:rgba(255,255,255,.16)">
+          <span style="color:#fff">Compiles to</span>
+          <span style="flex:none;width:8px;height:8px;border-radius:50%;background:{{ targetDot }};box-shadow:0 0 0 2px #fff"></span>
+          <span style="font-weight:600">{{ langName }}</span>
+          <svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true" style="flex:none"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <sc-if value="{{ targetMenuOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:36px;right:0;width:300px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 44px -16px rgba(16,27,40,.45);overflow:hidden;z-index:40;color:var(--ink)">
+            <div style="padding:9px 12px;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)">Compilation target</div>
+            <div style="padding:4px">
+              <sc-for list="{{ targetItems }}" as="l" hint-placeholder-count="5">
+                <button onClick="{{ l.onClick }}" style="{{ l.style }}">
+                  <span style="flex:none;width:32px;font-family:var(--mono);font-size:10.5px;font-weight:700;color:{{ l.shortColor }}">{{ l.short }}</span>
+                  <span style="flex:1;min-width:0;display:grid;gap:1px;text-align:left">
+                    <span style="font-size:12.5px;font-weight:{{ l.weight }};color:var(--ink)">{{ l.name }}</span>
+                    <span style="font-size:11px;line-height:1.4;color:var(--ink2)">{{ l.note }}</span>
+                  </span>
+                  <span style="{{ l.dotStyle }}"></span>
+                </button>
+              </sc-for>
+            </div>
+            <button onClick="{{ openTargets }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:0;border-top:1px solid var(--line);background:var(--surface2);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:500;cursor:pointer" style-hover="background:var(--line)">All settings and compiler flags<span style="color:var(--ink3)">→</span></button>
+          </div>
+        </sc-if>
+      </div>
+      <a href="https://github.com/fable-compiler/Fable/issues/new" style="flex:none;display:flex;align-items:center;height:30px;padding:0 10px;border-radius:7px;color:#fff;font-size:12.5px;font-weight:500;white-space:nowrap" style-hover="background:rgba(255,255,255,.16);color:#fff;text-decoration:none">Report an issue</a>
+      <button onClick="{{ toggleShortcuts }}" title="Keyboard shortcuts ⌘/" style="flex:none;display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(255,255,255,.5);border-radius:7px;background:transparent;color:#fff;font-family:var(--mono);font-size:12px;font-weight:700;cursor:pointer" style-hover="background:rgba(255,255,255,.16)">⌘</button>
+      <sc-if value="{{ themeUiMenu }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:none;position:relative">
+        <sc-if value="{{ themeMenuOpen }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ toggleThemeMenu }}" style="position:fixed;inset:0;z-index:35"></div>
+        </sc-if>
+        <button onClick="{{ toggleThemeMenu }}" title="Theme: {{ themeLabel }}" aria-haspopup="menu" style="flex:none;display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(255,255,255,.5);border-radius:7px;background:{{ themeMenuBtnBg }};color:#fff;cursor:pointer;position:relative;z-index:36" style-hover="background:rgba(255,255,255,.16)">
+          <sc-if value="{{ themeSysOnBool }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.3" stroke="currentColor" stroke-width="1.4"></rect><path d="M5.5 14h5M8 11v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg></sc-if>
+          <sc-if value="{{ themeLightOnBool }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.4"></circle><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M13 3l-1.1 1.1M4.1 11.9 3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg></sc-if>
+          <sc-if value="{{ themeDarkOnBool }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path></svg></sc-if>
+        </button>
+        <sc-if value="{{ themeMenuOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="menu" style="position:absolute;top:38px;right:0;width:168px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 44px -16px rgba(16,27,40,.45);overflow:hidden;z-index:40;color:var(--ink)">
+            <div style="padding:9px 12px;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)">Theme</div>
+            <div style="padding:4px;display:grid;gap:1px">
+              <button role="menuitemradio" aria-checked="{{ themeSysOn }}" onClick="{{ pickThemeSystem }}" style="width:100%;display:flex;align-items:center;gap:9px;padding:7px 9px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-family:var(--sans);font-size:12.5px;cursor:pointer;text-align:left" style-hover="background:var(--surface2)">
+                <span style="flex:none;display:grid;place-items:center;color:var(--ink2)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.3" stroke="currentColor" stroke-width="1.4"></rect><path d="M5.5 14h5M8 11v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg></span>
+                <span style="flex:1">System</span>
+                <sc-if value="{{ themeSysOnBool }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" style="flex:none;color:var(--brand)"><path d="M2.5 6.2 5 8.5l4.5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+              </button>
+              <button role="menuitemradio" aria-checked="{{ themeLightOn }}" onClick="{{ pickThemeLight }}" style="width:100%;display:flex;align-items:center;gap:9px;padding:7px 9px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-family:var(--sans);font-size:12.5px;cursor:pointer;text-align:left" style-hover="background:var(--surface2)">
+                <span style="flex:none;display:grid;place-items:center;color:var(--ink2)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.4"></circle><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M13 3l-1.1 1.1M4.1 11.9 3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg></span>
+                <span style="flex:1">Light</span>
+                <sc-if value="{{ themeLightOnBool }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" style="flex:none;color:var(--brand)"><path d="M2.5 6.2 5 8.5l4.5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+              </button>
+              <button role="menuitemradio" aria-checked="{{ themeDarkOn }}" onClick="{{ pickThemeDark }}" style="width:100%;display:flex;align-items:center;gap:9px;padding:7px 9px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-family:var(--sans);font-size:12.5px;cursor:pointer;text-align:left" style-hover="background:var(--surface2)">
+                <span style="flex:none;display:grid;place-items:center;color:var(--ink2)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path></svg></span>
+                <span style="flex:1">Dark</span>
+                <sc-if value="{{ themeDarkOnBool }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" style="flex:none;color:var(--brand)"><path d="M2.5 6.2 5 8.5l4.5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+              </button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+      </sc-if>
+      <sc-if value="{{ themeUiQuiet }}" hint-placeholder-val="{{ false }}">
+      <div role="radiogroup" aria-label="Theme" style="flex:none;display:flex;align-items:center;gap:1px">
+        <button role="radio" aria-checked="{{ themeSysOn }}" onClick="{{ setThemeSystem }}" title="Match system" style="flex:none;display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:6px;cursor:pointer;background:{{ themeSysQBg }};color:{{ themeSysQInk }}" style-hover="box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.3" stroke="currentColor" stroke-width="1.4"></rect><path d="M5.5 14h5M8 11v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+        </button>
+        <button role="radio" aria-checked="{{ themeLightOn }}" onClick="{{ setThemeLight }}" title="Light" style="flex:none;display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:6px;cursor:pointer;background:{{ themeLightQBg }};color:{{ themeLightQInk }}" style-hover="box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.4"></circle><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M13 3l-1.1 1.1M4.1 11.9 3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+        </button>
+        <button role="radio" aria-checked="{{ themeDarkOn }}" onClick="{{ setThemeDark }}" title="Dark" style="flex:none;display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:6px;cursor:pointer;background:{{ themeDarkQBg }};color:{{ themeDarkQInk }}" style-hover="box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+        </button>
+      </div>
+      </sc-if>
+      <sc-if value="{{ themeUiSegmented }}" hint-placeholder-val="{{ false }}">
+      <div role="radiogroup" aria-label="Theme" style="flex:none;display:flex;gap:2px;height:32px;padding:2px;border:1px solid rgba(255,255,255,.5);border-radius:7px">
+        <button role="radio" aria-checked="{{ themeSysOn }}" onClick="{{ setThemeSystem }}" title="Match system" style="flex:none;display:grid;place-items:center;width:30px;height:100%;border:0;border-radius:5px;cursor:pointer;background:{{ themeSysBg }};color:{{ themeSysInk }}" style-hover="box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)" style-active="background:rgba(255,255,255,.3)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.3" stroke="currentColor" stroke-width="1.4"></rect><path d="M5.5 14h5M8 11v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+        </button>
+        <button role="radio" aria-checked="{{ themeLightOn }}" onClick="{{ setThemeLight }}" title="Light" style="flex:none;display:grid;place-items:center;width:30px;height:100%;border:0;border-radius:5px;cursor:pointer;background:{{ themeLightBg }};color:{{ themeLightInk }}" style-hover="box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)" style-active="background:rgba(255,255,255,.3)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.4"></circle><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M13 3l-1.1 1.1M4.1 11.9 3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+        </button>
+        <button role="radio" aria-checked="{{ themeDarkOn }}" onClick="{{ setThemeDark }}" title="Dark" style="flex:none;display:grid;place-items:center;width:30px;height:100%;border:0;border-radius:5px;cursor:pointer;background:{{ themeDarkBg }};color:{{ themeDarkInk }}" style-hover="box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)" style-active="background:rgba(255,255,255,.3)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+        </button>
+      </div>
+      </sc-if>
+    </div>
+  </header>
+
+  <div style="flex:1;display:flex;min-height:0;position:relative">
+    <nav style="{{ railStyle }}">
+      <sc-for list="{{ railItems }}" as="it" hint-placeholder-count="4">
+        <button onClick="{{ it.onClick }}" title="{{ it.title }}" style="{{ it.style }}" style-hover="background:color-mix(in oklab, var(--accent) 14%, transparent);color:var(--accent)">{{ it.icon }}</button>
+      </sc-for>
+      <div style="flex:1"></div>
+      <button onClick="{{ toggleRail }}" title="Collapse sidebar ⌘B" style="display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--ink3);cursor:pointer;font-family:var(--mono);font-size:13px" style-hover="background:var(--surface2);color:var(--ink)">{{ railChevron }}</button>
+    </nav>
+
+    <aside style="{{ sideStyle }}">
+      <div style="flex:none;display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line)">
+        <span style="flex:1;min-width:0;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ sideTitle }}</span>
+        <button onClick="{{ toggleRail }}" title="Collapse ⌘B" style="flex:none;width:22px;height:22px;border:0;border-radius:5px;background:transparent;color:var(--ink3);cursor:pointer;font-size:14px;line-height:1" style-hover="background:var(--surface2);color:var(--ink)">×</button>
+      </div>
+      <div style="flex:1;min-height:0;overflow:auto">{{ sideBody }}</div>
+    </aside>
+
+    <main style="flex:1;display:flex;min-width:0;gap:10px;padding:10px">
+      <section style="flex:{{ splitLeft }} 1 0;min-width:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden">
+        <div style="{{ codeTabRowStyle }}">
+          <sc-for list="{{ codeTabs }}" as="t" hint-placeholder-count="3">
+            <button onClick="{{ t.onClick }}" onMouseEnter="{{ t.enter }}" onMouseLeave="{{ t.leave }}" style="{{ t.style }}"><span style="width:7px;height:7px;border-radius:2px;background:{{ t.dot }}"></span>{{ t.label }}</button>
+          </sc-for>
+          <div style="flex:1;min-width:6px"></div>
+          <div style="flex:none;display:flex;gap:2px;padding:2px;background:var(--surface2);border-radius:6px;margin-right:6px">
+            <sc-for list="{{ demoModes }}" as="d" hint-placeholder-count="3">
+              <button onClick="{{ d.onClick }}" title="{{ d.title }}" style="{{ d.style }}" style-hover="background:var(--surface);color:var(--ink)">{{ d.label }}</button>
+            </sc-for>
+          </div>
+          <span style="flex:none;font-family:var(--mono);font-size:10.5px;color:var(--ink3);padding-right:6px;white-space:nowrap">{{ cursorPos }}</span>
+        </div>
+        <div style="flex:1;min-height:0;position:relative;display:flex;flex-direction:column">
+          <div style="flex:1;min-height:0;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7;padding:10px 0;color:var(--ink)">{{ editorBody }}</div>
+
+          <sc-if value="{{ tooltipOn }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;top:162px;left:96px;width:330px;max-width:calc(100% - 40px);background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 28px -10px rgba(0,0,0,.35);overflow:hidden;z-index:5">
+              <div style="padding:9px 11px;font-family:var(--mono);font-size:11.5px;line-height:1.6;color:var(--ink);border-bottom:1px solid var(--line)">
+                <span style="color:var(--kw)">val</span> update: <span style="color:var(--typ)">Msg</span> → <span style="color:var(--typ)">int</span> → <span style="color:var(--typ)">int</span>
+              </div>
+              <div style="padding:9px 11px;font-size:11.5px;line-height:1.55;color:var(--ink2)">Applies a message to the current count. Total function — every case of <span style="font-family:var(--mono)">Msg</span> is handled.</div>
+              <div style="display:flex;gap:12px;padding:7px 11px;border-top:1px solid var(--line);background:var(--surface2);font-size:11px;color:var(--ink3)">
+                <span>F12 go to definition</span><span>⇧F12 find usages</span>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ completionOn }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;top:408px;left:210px;width:318px;max-width:calc(100% - 40px);background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);overflow:hidden;z-index:6">
+              <sc-for list="{{ completions }}" as="c" hint-placeholder-count="4">
+                <div style="{{ c.rowStyle }}">
+                  <span style="{{ c.kindStyle }}">{{ c.kind }}</span>
+                  <span style="flex:none;font-family:var(--mono);font-size:12px;color:var(--ink)">{{ c.name }}</span>
+                  <span style="flex:1;min-width:0;font-family:var(--mono);font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right">{{ c.sig }}</span>
+                </div>
+              </sc-for>
+              <div style="display:flex;gap:12px;padding:7px 11px;border-top:1px solid var(--line);background:var(--surface2);font-size:11px;color:var(--ink3)">
+                <span>↑↓ navigate</span><span>⏎ accept</span><span>⌘I details</span>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+        <div style="flex:none;border-top:1px solid var(--line);background:var(--surface2)">
+          <div onMouseDown="{{ startResize }}" title="Drag to resize the panel" style="height:6px;margin-top:-3px;cursor:row-resize;background:transparent" style-hover="background:var(--line)"></div>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:7px 10px;min-width:0">
+            <span style="flex:none;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);white-space:nowrap">Problems</span>
+            <button onClick="{{ filterErrors }}" title="Show only errors" style="{{ errorCountStyle }}" style-hover="background:var(--tint-danger-hover);border-color:color-mix(in oklab, var(--red) 45%, var(--line))">
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 4.6v4.2M8 11.1v.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+              {{ errorCount }}
+            </button>
+            <button onClick="{{ filterWarnings }}" title="Show only warnings" style="{{ warnCountStyle }}" style-hover="background:var(--tint-warn-hover);border-color:color-mix(in oklab, var(--amber) 45%, var(--line))">{{ warnCount }}</button>
+            <button onClick="{{ clearFilter }}" style="{{ clearFilterStyle }}" style-hover="background:var(--surface2);color:var(--ink)">Clear filter</button>
+          </div>
+          <div style="{{ problemsBodyStyle }}">{{ problemsBody }}</div>
+        </div>
+      </section>
+
+      <div onMouseDown="{{ startResizeH }}" title="Drag to resize panels" style="flex:none;align-self:stretch;width:7px;margin:0 -9px;border-radius:4px;cursor:col-resize;background:transparent;z-index:2" style-hover="background:var(--line)"></div>
+      <section style="flex:{{ splitRight }} 1 0;min-width:0;display:flex;flex-direction:column;gap:10px">
+        <div style="{{ topPanelStyle }}">
+          <div style="flex:none;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-bottom:1px solid var(--line);min-width:0;overflow:hidden">
+            <span style="flex:none;font-size:12.5px;font-weight:700;white-space:nowrap">{{ primaryTitle }}</span>
+            <span style="{{ statusStyle }}">{{ statusText }}</span>
+            <div style="flex:1;min-width:4px"></div>
+            <span style="flex:none;font-family:var(--mono);font-size:10.5px;color:var(--ink3);white-space:nowrap">{{ primaryMeta }}</span>
+          </div>
+          <div style="{{ failedStyle }}">
+            <div style="max-width:420px;display:grid;gap:12px;justify-items:start;padding:20px;border:1px solid color-mix(in oklab, var(--red) 40%, var(--line));border-radius:12px;background:var(--surface)">
+              <div style="display:flex;align-items:center;gap:8px;color:var(--red)">
+                <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 4.6v4.2M8 11.1v.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+                <span style="font-size:13.5px;font-weight:700">Compilation failed</span>
+                <span style="font-family:var(--mono);font-size:11px;color:var(--ink3)">1 error · 128 ms</span>
+              </div>
+              <div style="display:flex;gap:9px;align-items:baseline">
+                <span style="flex:none;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--red)">FS0039</span>
+                <span style="font-size:12.5px;line-height:1.55;color:var(--ink)">The value or constructor <span style="font-family:var(--mono)">strng</span> is not defined. Maybe you want the operator <span style="font-family:var(--mono)">string</span>?</span>
+              </div>
+              <div style="font-family:var(--mono);font-size:11px;color:var(--ink3)">Counter.fs:19:22</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button onClick="{{ gotoError }}" style="height:32px;padding:0 13px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer" style-hover="filter:brightness(1.08)">Go to line 19</button>
+                <button onClick="{{ copyError }}" title="Copy the full compiler message, with file and line, for an issue or a search" style="height:32px;padding:0 13px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:12.5px;cursor:pointer" style-hover="background:var(--surface2)">Copy error message</button>
+              </div>
+              <p style="margin:0;font-size:11.5px;line-height:1.5;color:var(--ink2)">The previous successful output is kept in the Console tab so you can compare.</p>
+              <p style="margin:0;font-size:11.5px;line-height:1.5;color:var(--ink2)">{{ copyHint }}</p>
+            </div>
+          </div>
+          <div style="{{ noPreviewStyle }}">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex:none;color:var(--amber)"><circle cx="8" cy="8" r="6.6" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 4.6v4.2M8 11.1v.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+            <span style="flex:1 1 220px;min-width:0;font-size:12.5px;line-height:1.5;color:var(--ink2)">{{ noPreviewNote }}</span>
+            <button onClick="{{ backToJs }}" style="flex:none;height:28px;padding:0 11px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap" style-hover="background:var(--surface2)" style-active="background:var(--line)">Switch to JavaScript</button>
+          </div>
+          <div style="{{ previewStyle }}">
+            <div style="display:grid;gap:14px;place-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px 32px;box-shadow:var(--shadow)">
+              <div style="font-size:13.5px;font-weight:600;color:var(--ink2)">Counter</div>
+              <div style="font-family:var(--mono);font-size:42px;font-weight:700;color:var(--accent);line-height:1">{{ count }}</div>
+              <div style="display:flex;gap:8px">
+                <button onClick="{{ dec }}" style="min-width:44px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer" style-hover="background:var(--surface2)">−</button>
+                <button onClick="{{ rst }}" style="height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink2);font-size:13px;font-weight:500;cursor:pointer" style-hover="background:var(--surface2)">reset</button>
+                <button onClick="{{ inc }}" style="min-width:44px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer" style-hover="background:var(--surface2)">+</button>
+              </div>
+            </div>
+          </div>
+          <div style="{{ primaryCodeStyle }}">{{ generatedBody }}</div>
+        </div>
+
+        <div onMouseDown="{{ startResizeV }}" title="Drag to resize panels" style="{{ vGripDisplay }};flex:none;height:7px;margin:-9px 0;border-radius:4px;cursor:row-resize;background:transparent;z-index:2" style-hover="background:var(--line)"></div>
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden">
+          <div style="{{ outTabRowStyle }}">
+            <sc-for list="{{ outTabs }}" as="t" hint-placeholder-count="2">
+              <button onClick="{{ t.onClick }}" onMouseEnter="{{ t.enter }}" onMouseLeave="{{ t.leave }}" title="{{ t.title }}" style="{{ t.style }}">{{ t.label }}<span style="{{ t.badgeStyle }}">{{ t.badge }}</span><span style="{{ t.badge2Style }}">{{ t.badge2 }}</span></button>
+            </sc-for>
+            <div style="flex:1;min-width:6px"></div>
+            <span style="flex:0 1 auto;min-width:0;align-self:center;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:10.5px;color:var(--ink3);padding-right:6px;white-space:nowrap">{{ lowerMeta }}</span>
+          </div>
+          <div style="flex:1;min-height:0;overflow:auto;font-family:var(--mono);font-size:12px;line-height:1.7;padding:10px 0;color:var(--ink)">{{ lowerBody }}</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <sc-if value="{{ shortcutsOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(10,14,18,.5);display:grid;place-items:center;z-index:45;padding:24px">
+      <div style="width:620px;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 64px -16px rgba(0,0,0,.5);overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)">
+          <span style="font-size:15px;font-weight:700">Keyboard shortcuts</span>
+          <button onClick="{{ toggleShortcuts }}" style="width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--ink2);font-size:16px;cursor:pointer" style-hover="background:var(--surface2);color:var(--ink)">×</button>
+        </div>
+        <div style="padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px">
+          <sc-for list="{{ shortcutGroups }}" as="g" hint-placeholder-count="4">
+            <div style="display:grid;gap:6px;align-content:start">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)">{{ g.name }}</div>
+              <sc-for list="{{ g.items }}" as="k" hint-placeholder-count="4">
+                <div style="display:flex;align-items:baseline;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)">
+                  <span style="flex:1;min-width:0;font-size:12.5px;color:var(--ink)">{{ k.what }}</span>
+                  <span style="flex:none;font-family:var(--mono);font-size:11px;color:var(--ink2);background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap">{{ k.keys }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding:11px 18px;border-top:1px solid var(--line);background:var(--surface2);font-size:11.5px;color:var(--ink2)">Windows and Linux: use Ctrl in place of ⌘.</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ shareOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(10,14,18,.5);display:grid;place-items:center;z-index:40;padding:24px">
+      <div style="width:520px;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 64px -16px rgba(0,0,0,.5);overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)">
+          <span style="font-size:15px;font-weight:700">Share this snippet</span>
+          <button onClick="{{ share }}" style="width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--ink2);font-size:16px;cursor:pointer" style-hover="background:var(--surface2);color:var(--ink)">×</button>
+        </div>
+        <div style="padding:18px;display:grid;gap:14px">
+          <p style="margin:0;font-size:12.5px;line-height:1.6;color:var(--ink2)">The code is encoded in the link itself — nothing is uploaded.</p>
+          <div style="display:flex;gap:8px">
+            <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:11.5px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--ink2)">fable.io/repl/#?code=PTAEHYFMBsAM…gTQ2</span>
+            <button style="flex:none;height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer" style-hover="filter:brightness(1.08)">Copy link</button>
+          </div>
+          <div style="display:grid;gap:9px;padding-top:2px;border-top:1px solid var(--line)">
+            <label style="display:flex;align-items:center;gap:10px;font-size:12.5px;cursor:pointer;padding-top:9px"><span style="width:16px;height:16px;border:1.5px solid var(--accent);border-radius:4px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-size:11px;font-weight:700">✓</span>Include target and compiler flags</label>
+            <label style="display:flex;align-items:center;gap:10px;font-size:12.5px;cursor:pointer"><span style="width:16px;height:16px;border:1.5px solid var(--line);border-radius:4px;display:block"></span>Open in read-only mode</label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button style="height:33px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:12.5px;cursor:pointer" style-hover="background:var(--surface2)">Copy as Markdown</button>
+            <button style="height:33px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:12.5px;cursor:pointer" style-hover="background:var(--surface2)">Attach to a GitHub issue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;themeSwitcher&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;menu&quot;,&quot;quiet&quot;,&quot;segmented&quot;],&quot;default&quot;:&quot;segmented&quot;,&quot;tsType&quot;:&quot;'menu' | 'quiet' | 'segmented'&quot;,&quot;section&quot;:&quot;Header&quot;},&quot;tabStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;underline&quot;,&quot;outlined&quot;,&quot;connected&quot;,&quot;segmented&quot;,&quot;classic&quot;,&quot;toolbar&quot;],&quot;default&quot;:&quot;classic&quot;,&quot;tsType&quot;:&quot;'underline' | 'outlined' | 'connected' | 'segmented' | 'classic' | 'toolbar'&quot;,&quot;section&quot;:&quot;Panels&quot;}}">
+class Component extends DCLogic {
+  state = {
+    ready: false, theme: 'light', rail: 'examples', railOpen: true,
+    openCats: ['Getting started'], example: 'Counter', runnable: true,
+    lang: 'JavaScript', codeTab: 'fs', outTab: 'console', count: 3, running: false, shareOpen: false,
+    demo: 'idle', fixed: false, failed: true, shortcutsOpen: false, sevFilter: 'all', copied: false, problemsH: 118, targetMenuOpen: false, split: 0.52, outH: 420,
+    flags: { typedArrays: true, defineDebug: false, optimize: false, inlineErrors: true, wordWrap: false, hoverReveal: false }
+  };
+
+  componentDidMount() {
+    const base = document.baseURI.replace(/[^/]*$/, '');
+    Promise.all([import(base + 'repl-data.js'), import(base + 'repl-ui.js')]).then(([d, ui]) => {
+      this.D = d; this.UI = ui; this.setState({ ready: true });
+    }).catch(err => console.error('module load failed', err));
+    this._click = e => {
+      const t = e.target.closest && e.target.closest('[data-flag],[data-cat],[data-example],[data-lang]');
+      if (!t) return;
+      if (t.dataset.flag) {
+        const k = t.dataset.flag;
+        this.setState(s => ({ flags: Object.assign({}, s.flags, { [k]: !s.flags[k] }) }));
+      } else if (t.dataset.cat) {
+        const c = t.dataset.cat;
+        this.setState(s => ({ openCats: s.openCats.indexOf(c) > -1 ? s.openCats.filter(x => x !== c) : s.openCats.concat([c]) }));
+      } else if (t.dataset.example) {
+        const name = t.dataset.example;
+        const all = this.D.CATEGORIES.reduce((a, c) => a.concat(c.items), []);
+        const ex = all.find(x => x.title === name) || {};
+        this.setState({ example: name, runnable: !!ex.runnable, });
+      } else if (t.dataset.lang) {
+        this.setState({ lang: t.dataset.lang });
+      }
+    };
+    document.addEventListener('click', this._click);
+    this._keys = e => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); this.run(); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); this.setState(s => ({ railOpen: !s.railOpen })); }
+      if ((e.metaKey || e.ctrlKey) && e.key === '/') { e.preventDefault(); this.setState(s => ({ shortcutsOpen: !s.shortcutsOpen })); }
+      if (e.key === 'Escape') this.setState({ shortcutsOpen: false, shareOpen: false, targetMenuOpen: false });
+    };
+    document.addEventListener('keydown', this._keys);
+  }
+  componentWillUnmount() { document.removeEventListener('click', this._click); document.removeEventListener('keydown', this._keys); this._mq && this._mq.removeEventListener('change', this._mqChange); }
+
+  canPreviewOf(s) {
+    const D = this.D; if (!D) return true;
+    const m = D.LANGS.find(l => l.id === s.lang) || D.LANGS[0];
+    return s.runnable && m.runs;
+  }
+
+  componentDidUpdate(_, prev) {
+    const now = this.canPreviewOf(this.state), was = this.canPreviewOf(prev);
+    if (now !== was) this.setState({ outTab: now ? 'console' : 'code' });
+  }
+
+  themeVals(s) {
+    if (!this._mq && typeof matchMedia === 'function') {
+      this._mq = matchMedia('(prefers-color-scheme: dark)');
+      this._mqChange = () => this.forceUpdate();
+      this._mq.addEventListener('change', this._mqChange);
+    }
+    const pref = s.themePref || 'system';
+    const sysDark = !!(this._mq && this._mq.matches);
+    const seg = on => ({ bg: on ? '#fff' : 'transparent', ink: on ? 'var(--brand-deep)' : '#fff', on: on ? 'true' : 'false' });
+    const a = seg(pref === 'system'), b = seg(pref === 'light'), c = seg(pref === 'dark');
+    const q = on => ({ bg: on ? 'rgba(255,255,255,.24)' : 'transparent', ink: '#fff' });
+    const qa = q(pref === 'system'), qb = q(pref === 'light'), qc = q(pref === 'dark');
+    const ui = this.props.themeSwitcher ?? 'menu';
+    const pick = p => () => this.setState({ themePref: p, themeMenuOpen: false });
+    return {
+      themeUiMenu: ui === 'menu', themeUiQuiet: ui === 'quiet', themeUiSegmented: ui === 'segmented',
+      themeSysOnBool: pref === 'system', themeLightOnBool: pref === 'light', themeDarkOnBool: pref === 'dark',
+      themeSysQBg: qa.bg, themeSysQInk: qa.ink, themeLightQBg: qb.bg, themeLightQInk: qb.ink, themeDarkQBg: qc.bg, themeDarkQInk: qc.ink,
+      themeLabel: { system: 'System', light: 'Light', dark: 'Dark' }[pref],
+      themeMenuOpen: !!s.themeMenuOpen,
+      themeMenuBtnBg: s.themeMenuOpen ? 'rgba(255,255,255,.22)' : 'transparent',
+      toggleThemeMenu: () => this.setState(st => ({ themeMenuOpen: !st.themeMenuOpen })),
+      pickThemeSystem: pick('system'), pickThemeLight: pick('light'), pickThemeDark: pick('dark'),
+      theme: pref === 'system' ? (sysDark ? 'dark' : 'light') : pref,
+      themeSysBg: a.bg, themeSysInk: a.ink, themeSysOn: a.on,
+      themeLightBg: b.bg, themeLightInk: b.ink, themeLightOn: b.on,
+      themeDarkBg: c.bg, themeDarkInk: c.ink, themeDarkOn: c.on,
+      setThemeSystem: () => this.setState({ themePref: 'system' }),
+      setThemeLight: () => this.setState({ themePref: 'light' }),
+      setThemeDark: () => this.setState({ themePref: 'dark' }),
+    };
+  }
+
+  htmlNode(s) {
+    return React.createElement('div', { style: { display: 'contents' }, dangerouslySetInnerHTML: { __html: String(s == null ? '' : s) } });
+  }
+
+  run = () => {
+    this.setState({ running: true });
+    setTimeout(() => this.setState(s => ({
+      running: false,
+      failed: !s.fixed,
+      outTab: s.fixed ? s.outTab : 'console',
+      count: s.fixed ? s.count + 1 : s.count
+    })), 650);
+  };
+  share = () => this.setState(s => ({ shareOpen: !s.shareOpen }));
+  reset = () => this.setState({ codeTab: 'fs', outTab: 'console', count: 0, fixed: false, failed: true, demo: 'idle' });
+  gotoError = () => this.setState({ codeTab: 'fs', demo: 'idle' });
+  copyError = () => { this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 1600); };
+  setSev = k => this.setState(s => ({ sevFilter: s.sevFilter === k ? 'all' : k }));
+  startResizeH = e => {
+    e.preventDefault();
+    const rect = e.currentTarget.parentElement.getBoundingClientRect();
+    const move = ev => {
+      const ratio = (ev.clientX - rect.left) / rect.width;
+      this.setState({ split: Math.max(0.24, Math.min(0.76, ratio)) });
+    };
+    const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  };
+  startResizeV = e => {
+    e.preventDefault();
+    const col = e.currentTarget.parentElement.getBoundingClientRect();
+    const startY = e.clientY, startH = this.state.outH;
+    const move = ev => {
+      const h = startH + (ev.clientY - startY);
+      this.setState({ outH: Math.max(140, Math.min(col.height - 120, h)) });
+    };
+    const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  };
+  startResize = e => {
+    e.preventDefault();
+    const startY = e.clientY, startH = this.state.problemsH;
+    const move = ev => this.setState({ problemsH: Math.max(64, Math.min(380, startH + (startY - ev.clientY))) });
+    const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  };
+  toggleShortcuts = () => this.setState(s => ({ shortcutsOpen: !s.shortcutsOpen }));
+
+  tabMode() { return this.props.tabStyle ?? 'classic'; }
+  tabRow(extra) {
+    const m = this.tabMode();
+    const base = 'flex:none;display:flex;min-width:0;border-bottom:1px solid var(--line);' + extra;
+    if (m === 'underline') return base + 'align-items:stretch;gap:2px;padding:0 8px';
+    if (m === 'connected') return base + 'align-items:stretch;gap:0;padding:0;background:var(--surface2)';
+    if (m === 'segmented') return base + 'align-items:center;gap:2px;padding:4px;background:var(--surface2)';
+    if (m === 'classic') return base + 'align-items:stretch;gap:0;padding:0;background:var(--surface2)';
+    if (m === 'toolbar') return base + 'align-items:stretch;gap:0;padding:0';
+    return base + 'align-items:center;gap:6px;padding:6px 8px';
+  }
+  tabStyle(key, active) {
+    const base = this.tabBtn(active);
+    return !active && this.state.hoverTab === key ? base + ';' + this.tabHover() : base;
+  }
+  tabEnter(key) { return () => this.setState({ hoverTab: key }); }
+  tabLeave(key) { return () => this.setState(s => s.hoverTab === key ? { hoverTab: null } : null); }
+  tabHover() {
+    const m = this.tabMode();
+    if (m === 'connected') return 'background:color-mix(in oklab, var(--ink3) 22%, var(--surface2));color:var(--ink)';
+    if (m === 'segmented') return 'background:color-mix(in oklab, var(--surface) 55%, var(--surface2));color:var(--ink)';
+    if (m === 'classic') return 'background:color-mix(in oklab, var(--surface) 60%, var(--surface2));color:var(--ink)';
+    if (m === 'toolbar') return 'background:var(--surface2);color:var(--ink)';
+    if (m === 'outlined') return 'background:var(--surface2);border-color:color-mix(in oklab, var(--ink3) 50%, var(--line));color:var(--ink)';
+    return 'background:var(--surface2);color:var(--ink)';
+  }
+  tabBtn(active) {
+    const m = this.tabMode();
+    let s = 'display:flex;align-items:center;gap:7px;flex:none;white-space:nowrap;padding:0 12px;cursor:pointer;font-family:var(--sans);font-size:12.5px;font-weight:' + (active ? '600' : '500') + ';';
+    if (m === 'underline') return s + 'height:38px;margin-bottom:-1px;border:0;border-radius:0;background:transparent;' +
+      'border-bottom:2px solid ' + (active ? 'var(--accent)' : 'color-mix(in oklab, var(--ink3) 45%, transparent)') + ';color:var(--' + (active ? 'ink' : 'ink2') + ')';
+    if (m === 'connected') return s + 'height:38px;margin-bottom:-1px;border:0;border-radius:0;border-right:2px solid color-mix(in oklab, var(--ink3) 40%, var(--line));border-bottom:1px solid ' + (active ? 'var(--surface)' : 'transparent') +
+      ';background:' + (active ? 'var(--surface)' : 'transparent') + ';color:var(--' + (active ? 'ink' : 'ink2') + ')';
+    const ink = ';color:var(--' + (active ? 'ink' : 'ink2') + ')';
+    if (m === 'segmented') return s + 'height:28px;border:0;border-radius:6px;background:' + (active ? 'var(--surface)' : 'transparent') +
+      (active ? ';box-shadow:0 0 0 1px var(--line), 0 1px 2px rgba(16,27,40,.12)' : '') + ink;
+    if (m === 'classic') return s + 'height:38px;margin-bottom:-1px;border-radius:0;border:1px solid ' + (active ? 'var(--line)' : 'transparent') +
+      ';border-top:0;border-bottom-color:' + (active ? 'var(--surface)' : 'transparent') + (active ? '' : ';border-right-color:var(--line)') + ';background:' + (active ? 'var(--surface)' : 'transparent') + ink;
+    if (m === 'toolbar') return s + 'height:38px;border:0;border-radius:0;border-right:1px solid var(--line);background:' +
+      (active ? 'color-mix(in oklab, var(--accent) 10%, var(--surface))' : 'transparent') + ';color:' + (active ? 'var(--accent)' : 'var(--ink2)');
+    return s + 'height:28px;border-radius:7px;border:1px solid ' + (active ? 'color-mix(in oklab, var(--accent) 45%, var(--line))' : 'var(--line)') +
+      ';background:' + (active ? 'color-mix(in oklab, var(--accent) 10%, var(--surface))' : 'var(--surface)') + ';color:' + (active ? 'var(--accent)' : 'var(--ink2)');
+  }
+  railBtn(active) {
+    return 'display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;cursor:pointer;background:' +
+      (active ? 'var(--surface2)' : 'transparent') + ';color:var(--' + (active ? 'brand' : 'ink3') + ')';
+  }
+
+  renderVals() {
+    const s = this.state;
+    const D = this.D, UI = this.UI;
+    const langMeta = D ? (D.LANGS.find(l => l.id === s.lang) || D.LANGS[0]) : { short: 'js', runs: true, note: '' };
+    const canPreview = s.runnable && langMeta.runs;
+    const v = {
+      ...this.themeVals(s),
+      toggleRail: () => this.setState(st => ({ railOpen: !st.railOpen })),
+      railStyle: 'flex:none;width:50px;margin:10px 0 10px 10px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:' +
+        (s.railOpen ? '10px 0 0 10px' : '10px'),
+      railChevron: s.railOpen ? '‹' : '›',
+      openTargets: () => this.setState({ rail: 'settings', railOpen: true, targetMenuOpen: false }),
+      toggleTargetMenu: () => this.setState(st => ({ targetMenuOpen: !st.targetMenuOpen })),
+      targetMenuOpen: s.targetMenuOpen,
+      targetBtnBg: s.targetMenuOpen ? 'rgba(255,255,255,.22)' : 'transparent',
+      run: this.run, share: this.share, reset: this.reset,
+      runLabel: s.running ? 'Compiling' : 'Run',
+      count: s.count, shareOpen: s.shareOpen,
+      inc: () => this.setState(st => ({ count: st.count + 1 })),
+      dec: () => this.setState(st => ({ count: st.count - 1 })),
+      rst: () => this.setState({ count: 0 }),
+      backToJs: () => this.setState({ lang: 'JavaScript' }),
+      langName: s.lang, langShort: langMeta.short,
+      targetDot: langMeta.runs ? 'var(--lime)' : 'var(--amber)',
+      cursorPos: s.codeTab === 'fs' ? 'Ln 19, Col 22' : 'Ln 1, Col 1',
+      statusText: s.running ? 'Compiling…' : (canPreview && s.failed) ? 'Failed' : 'Up to date',
+      statusStyle: 'flex:none;white-space:nowrap;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:' +
+        (s.running ? 'color-mix(in oklab, var(--amber) 16%, transparent);color:var(--amber)'
+          : (canPreview && s.failed) ? 'color-mix(in oklab, var(--red) 14%, transparent);color:var(--red)'
+          : 'color-mix(in oklab, var(--lime) 18%, transparent);color:var(--lime)'),
+      primaryTitle: !canPreview ? 'Live preview' : s.failed ? 'Last run' : 'Live preview',
+      primaryMeta: !canPreview ? 'unavailable' : s.failed ? 'no output' : '690 ms · 2.4 kB',
+      topPanelStyle: (canPreview ? 'flex:0 1 auto;flex-basis:' + s.outH + 'px;min-height:140px;max-height:64%;' : 'flex:none;') +
+        'display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden',
+      vGripDisplay: canPreview ? 'display:block' : 'display:none',
+      toggleShortcuts: this.toggleShortcuts, shortcutsOpen: s.shortcutsOpen,
+      gotoError: this.gotoError, copyError: this.copyError,
+      copyHint: s.copied ? 'Copied — paste it into an issue with your share link.' : '',
+      startResize: this.startResize, startResizeH: this.startResizeH, startResizeV: this.startResizeV,
+      splitLeft: s.split, splitRight: 1 - s.split, outH: s.outH,
+      problemsBodyStyle: 'height:' + s.problemsH + 'px;overflow:auto;border-top:1px solid var(--line);background:var(--surface)',
+      filterErrors: () => this.setSev('error'),
+      filterWarnings: () => this.setSev('warning'),
+      clearFilter: () => this.setState({ sevFilter: 'all' }),
+      clearFilterStyle: s.sevFilter === 'all'
+        ? 'display:none'
+        : 'flex:none;white-space:nowrap;height:22px;padding:0 9px;border:0;border-radius:6px;background:transparent;color:var(--ink2);font-family:var(--sans);font-size:11.5px;cursor:pointer',
+      failedStyle: canPreview && s.failed && !s.running
+        ? 'flex:1;min-height:0;overflow:auto;display:grid;justify-items:center;align-content:start;padding:18px;background:color-mix(in oklab, var(--red) 5%, var(--surface2))'
+        : 'display:none',
+      tooltipOn: s.demo === 'tooltip',
+      completionOn: s.demo === 'completion',
+      demoModes: [['idle', '—', 'Plain editor'], ['tooltip', 'hover', 'Hover tooltip on update'], ['completion', 'complete', 'Completion list after document.']].map(d => ({
+        label: d[1], title: d[2],
+        style: 'flex:none;white-space:nowrap;height:22px;padding:0 8px;border:0;border-radius:5px;cursor:pointer;font-family:var(--mono);font-size:10.5px;font-weight:600;background:' +
+          (s.demo === d[0] ? 'var(--surface)' : 'transparent') + ';color:var(--' + (s.demo === d[0] ? 'ink' : 'ink2') + ')',
+        onClick: () => this.setState({ demo: d[0] })
+      })),
+      completions: [
+        ['method', 'getElementById', 'string → HTMLElement'],
+        ['method', 'getElementsByClassName', 'string → HTMLCollection'],
+        ['property', 'body', 'HTMLElement'],
+        ['method', 'createElement', 'string → HTMLElement'],
+        ['property', 'title', 'string']
+      ].map((c, i) => ({
+        kind: c[0] === 'method' ? 'fn' : 'val', name: c[1], sig: c[2],
+        rowStyle: 'display:flex;align-items:center;gap:9px;padding:6px 11px;background:' + (i === 0 ? 'var(--surface2)' : 'transparent'),
+        kindStyle: 'flex:none;width:22px;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--' + (c[0] === 'method' ? 'accent' : 'typ') + ')'
+      })),
+      shortcutGroups: [
+        { name: 'Run & share', items: [{ what: 'Compile and run', keys: '⌘⏎' }, { what: 'Share link', keys: '⌘⇧S' }, { what: 'Reset REPL', keys: '⌘⇧R' }] },
+        { name: 'Panels', items: [{ what: 'Toggle sidebar', keys: '⌘B' }, { what: 'Examples', keys: '⌘K' }, { what: 'Console', keys: '⌘J' }, { what: 'Shortcuts', keys: '⌘/' }] },
+        { name: 'Editor', items: [{ what: 'Completion list', keys: '⌃Space' }, { what: 'Quick fix', keys: '⌘.' }, { what: 'Go to definition', keys: 'F12' }, { what: 'Format document', keys: '⌥⇧F' }] },
+        { name: 'Diagnostics', items: [{ what: 'Next problem', keys: '⌥F8' }, { what: 'Previous problem', keys: '⇧⌥F8' }, { what: 'Show type at cursor', keys: '⌘I' }] }
+      ],
+      previewStyle: canPreview && !s.failed
+        ? 'flex:1;min-height:0;display:grid;place-items:center;background:var(--surface2);background-image:radial-gradient(var(--line) 1px, transparent 1px);background-size:14px 14px'
+        : 'display:none',
+      primaryCodeStyle: 'display:none',
+      noPreviewStyle: canPreview ? 'display:none' : 'flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:9px 12px;background:color-mix(in oklab, var(--amber) 8%, var(--surface))',
+      noPreviewNote: !s.runnable
+        ? 'This example targets ' + s.lang + ', which the browser cannot run. Its generated code is in the panel below.'
+        : s.lang + ' output doesn’t run in the browser. Its generated code is in the panel below.',
+      sideStyle: s.railOpen
+        ? 'flex:none;width:272px;margin:10px 0;background:var(--surface);border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:0'
+        : 'display:none',
+      sideTitle: { examples: 'Examples', settings: 'Settings', stats: 'Compilation', about: 'About the REPL' }[s.rail],
+      railItems: [], codeTabs: [], outTabs: [], lowerMeta: s.outTab === 'console' ? '7 entries' : s.lang
+    };
+
+    if (!D) return v;
+
+    v.targetItems = D.LANGS.map(l => ({
+      short: l.short, name: l.id, note: l.note,
+      weight: l.id === s.lang ? '600' : '500',
+      shortColor: l.id === s.lang ? 'var(--accent)' : 'var(--ink3)',
+      dotStyle: l.runs
+        ? 'flex:none;width:6px;height:6px;border-radius:50%;background:var(--lime)'
+        : 'display:none',
+      style: 'display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;border:0;border-radius:8px;cursor:pointer;font-family:var(--sans);background:' +
+        (l.id === s.lang ? 'var(--surface2)' : 'transparent'),
+      onClick: () => this.setState({ lang: l.id, targetMenuOpen: false })
+    }));
+    v.railItems = [
+      ['examples', 'Examples', UI.ICONS.book],
+      ['settings', 'Settings & target', UI.ICONS.sliders],
+      ['stats', 'Compilation stats', UI.ICONS.stats],
+      ['about', 'About', UI.ICONS.info]
+    ].map(r => ({
+      title: r[1] + (s.rail === r[0] && s.railOpen ? ' — click to collapse' : ''),
+      icon: this.htmlNode(r[2]),
+      style: this.railBtn(s.rail === r[0] && s.railOpen),
+      onClick: () => this.setState(st => (st.rail === r[0] && st.railOpen ? { railOpen: false } : { rail: r[0], railOpen: true }))
+    }));
+
+    const bodies = {
+      examples: UI.examplesHtml(D.CATEGORIES, s.openCats, s.example),
+      settings: UI.settingsHtml(D.FLAGS, s.flags, D.LANGS, s.lang),
+      stats: UI.statsHtml(D.STATS),
+      about: UI.aboutHtml(D.ABOUT)
+    };
+    v.sideBody = this.htmlNode(bodies[s.rail]);
+    v.codeTabRowStyle = this.tabRow('overflow-x:auto;overflow-y:hidden');
+    v.outTabRowStyle = this.tabRow('overflow-x:auto;overflow-y:hidden');
+    v.codeTabs = [['fs', D.SOURCES.fs.name, 'var(--accent)'], ['html', D.SOURCES.html.name, 'var(--amber)'], ['css', D.SOURCES.css.name, 'var(--num)']].map(t => ({
+      label: t[1], dot: t[2], style: this.tabStyle('c:' + t[0], s.codeTab === t[0]), enter: this.tabEnter('c:' + t[0]), leave: this.tabLeave('c:' + t[0]), onClick: () => this.setState({ codeTab: t[0] })
+    }));
+    const src = s.codeTab === 'fs' && s.fixed
+      ? Object.assign({}, D.SOURCES.fs, { src: D.SOURCES.fs.src.replace('strng count', 'string count') })
+      : D.SOURCES[s.codeTab];
+    v.editorBody = this.htmlNode(UI.editorHtml(src, { errLine: (s.codeTab === 'fs' && !s.fixed) ? 19 : 0, hoverDiag: true }));
+    const problems = D.PROBLEMS.filter(p => s.sevFilter === 'all' || p.sev === s.sevFilter);
+    v.problemsBody = this.htmlNode(UI.problemsHtml(problems));
+    const counts = { error: D.PROBLEMS.filter(p => p.sev === 'error').length, warning: D.PROBLEMS.filter(p => p.sev === 'warning').length };
+    const sevBtn = (sev, colour) => 'flex:none;display:flex;align-items:center;gap:6px;white-space:nowrap;height:22px;padding:0 8px;border:1px solid ' +
+      (s.sevFilter === sev ? 'color-mix(in oklab, var(--' + colour + ') 45%, var(--line))' : 'transparent') +
+      ';border-radius:6px;cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--' + colour + ');background:' +
+      (s.sevFilter === sev ? 'color-mix(in oklab, var(--' + colour + ') 12%, transparent)' : 'transparent');
+    v.errorCount = counts.error + (counts.error === 1 ? ' error' : ' errors');
+    v.warnCount = counts.warning + (counts.warning === 1 ? ' warning' : ' warnings');
+    v.errorCountStyle = sevBtn('error', 'red');
+    v.warnCountStyle = sevBtn('warning', 'amber');
+
+    v.generatedBody = this.htmlNode(UI.codeHtml(s.lang, D.GENERATED[s.lang] || D.GENERATED.JavaScript));
+    const logs = s.fixed
+      ? D.LOGS.filter(l => l.k !== 'err' && l.k !== 'dim' && l.k !== 'warn')
+      : [
+        { k: 'info', t: '11:04:21', m: 'Compiling Counter.fs…' },
+        { k: 'err', t: '11:04:21', m: 'Counter.fs(19,22): error FS0039: The value or constructor \'strng\' is not defined.' },
+        { k: 'dim', t: '11:04:21', m: '    did you mean \'string\'?' },
+        { k: 'warn', t: '11:04:21', m: 'Counter.fs(9,5): warning FS0064: This construct causes code to be less generic than indicated by the type annotations.' },
+        { k: 'warn', t: '11:04:21', m: 'Counter.fs(16,5): warning FS1182: The value \'label\' is unused.' },
+        { k: 'err', t: '11:04:21', m: 'Compilation failed — 1 error, 2 warnings' },
+        { k: 'dim', t: '11:04:21', m: '    output kept from the previous successful run (11:02:58)' }
+      ];
+    const logErrs = logs.filter(l => l.k === 'err').length;
+    const logWarns = logs.filter(l => l.k === 'warn').length;
+    v.lowerMeta = s.outTab === 'console' ? logs.length + ' entries' : s.lang;
+    v.outTabs = [['console', 'Console', '2'], ['code', 'Generated ' + s.lang, '']].map(t => ({
+      label: t[1],
+      badge: t[0] === 'console' ? logErrs : '',
+      badge2: t[0] === 'console' ? logWarns : '',
+      badge2Style: (t[0] === 'console' && logWarns)
+        ? 'font-size:10px;font-weight:700;background:color-mix(in oklab, var(--amber) 18%, transparent);color:var(--amber);border-radius:20px;padding:1px 6px;margin-left:3px;min-width:18px;text-align:center'
+        : 'display:none',
+      title: t[0] === 'console'
+        ? logErrs + (logErrs === 1 ? ' error' : ' errors') + ' and ' + logWarns + (logWarns === 1 ? ' warning' : ' warnings') + ' in the console'
+        : 'Compiler output for the current target',
+      badgeStyle: (t[0] === 'console' && logErrs)
+        ? 'font-size:10px;font-weight:700;background:color-mix(in oklab, var(--red) 16%, transparent);color:var(--red);border-radius:20px;padding:1px 6px;margin-left:5px;min-width:18px;text-align:center'
+        : 'display:none',
+      style: this.tabStyle('o:' + t[0], s.outTab === t[0]), enter: this.tabEnter('o:' + t[0]), leave: this.tabLeave('o:' + t[0]),
+      onClick: () => this.setState({ outTab: t[0] })
+    }));
+    v.lowerBody = this.htmlNode(
+      s.outTab === 'console' ? UI.consoleHtml(logs)
+        : UI.codeHtml(s.lang, D.GENERATED[s.lang] || D.GENERATED.JavaScript)
+    );
+    return v;
+  }
+}
+</script>
+</body>
+</html>

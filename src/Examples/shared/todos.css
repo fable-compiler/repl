@@ -1,0 +1,90 @@
+body {
+    margin: 0;
+    padding: 2rem 1.5rem;
+    font-family: system-ui, sans-serif;
+    background: #f6f7fb;
+    color: #11131a;
+}
+
+.todos {
+    max-width: 26rem;
+    margin: 0 auto;
+    padding: 1.5rem;
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow:
+        0 1px 2px rgb(17 19 26 / 8%),
+        0 12px 32px rgb(17 19 26 / 8%);
+}
+
+.todos__title {
+    margin: 0 0 1rem;
+    font-size: 1.35rem;
+}
+
+.todos__new {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.todos__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.65rem;
+    font: inherit;
+    border: 1px solid #d7dae3;
+    border-radius: 0.5rem;
+}
+
+.todos__add {
+    padding: 0.5rem 0.9rem;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: #2563eb;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.todos__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.todo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid #eef0f5;
+}
+
+.todo__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.todo--done .todo__text {
+    color: #6b7280;
+    text-decoration: line-through;
+}
+
+.todo__remove {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #6b7280;
+    font: inherit;
+    cursor: pointer;
+}
+
+.todo__remove:hover {
+    background: #f3f4f6;
+    color: #b91c1c;
+}

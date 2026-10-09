@@ -1,13 +1,24 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite'
 
 // https://vitejs.dev/config/
-export default defineConfig(({ command, mode }) => {
-    // Load env file based on `mode` in the current working directory.
-    // Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
+export default defineConfig((env) => {
+    const isDevelpoment = env.mode === 'development';
+
     return {
-        plugins: [react()],
-        clearScreen: false,
-        base: mode === 'production' ? '/repl/' : '/',
+        css: {
+            devSourcemap: isDevelpoment
+        },
+        server: {
+            watch: {
+                // The app's own sources reload through Fable's output, not through this.
+                // The examples under src/Examples are read raw, so they stay watched.
+                ignored: [
+                    "**/src/App/**/*.fs"
+                ]
+            },
+            host: true,
+            port: 8070
+        },
+        clearScreen: false
     }
-  })
+})

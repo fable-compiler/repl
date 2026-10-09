@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/build/">
+    <Project Path="build/EasyBuild.fsproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/App/App.fsproj" />
+  </Folder>
+  <Folder Name="/examples/">
+    <Project Path="src/Examples/Ripple/Examples.Ripple.fsproj" />
+    <Project Path="src/Examples/React/Examples.React.fsproj" />
+  </Folder>
+</Solution>

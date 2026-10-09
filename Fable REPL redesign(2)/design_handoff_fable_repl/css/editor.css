@@ -1,0 +1,210 @@
+/* Block: editor — mix .panel onto the root element. */
+.editor {
+  flex: 1;
+  min-height: 0;
+}
+
+/* File-type marker inside a .panel__tab */
+.editor__file-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--ink-3);
+}
+
+.editor__file-dot--fs { background: var(--accent); }
+.editor__file-dot--html { background: var(--warning); }
+.editor__file-dot--css { background: var(--syntax-number); }
+
+/* Cursor position at the end of the tab row */
+.editor__cursor {
+  flex: none;
+  align-self: center;
+  padding: 0 var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.editor__surface {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4) 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+  line-height: var(--leading-code);
+  color: var(--ink);
+}
+
+.editor__line {
+  display: flex;
+  min-height: 22px;
+}
+
+.editor__gutter {
+  flex: none;
+  width: 46px;
+  padding-right: var(--space-5);
+  text-align: right;
+  color: var(--ink-3);
+  user-select: none;
+}
+
+.editor__source {
+  white-space: pre;
+  padding-right: var(--space-6);
+}
+
+/* Error line: tinted row + wavy underline. The message is hover-only. */
+.editor__line--error {
+  background: var(--tint-danger);
+}
+
+.editor__line--error .editor__source {
+  text-decoration: underline wavy var(--danger);
+  text-underline-offset: 4px;
+  cursor: help;
+}
+
+.editor__diagnostic-anchor {
+  position: relative;
+}
+
+.editor__diagnostic {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 60px;
+  z-index: 8;
+  max-width: 420px;
+  padding: 9px 11px;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border-danger);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+}
+
+.editor__diagnostic-anchor:hover .editor__diagnostic,
+.editor__diagnostic-anchor:focus-within .editor__diagnostic {
+  display: block;
+}
+
+.editor__diagnostic-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  font-family: var(--font-sans);
+}
+
+.editor__diagnostic-code {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.editor__diagnostic-text {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.editor__diagnostic-meta {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-3);
+}
+
+/* Signature tooltip and completion list */
+.editor__tooltip,
+.editor__completion {
+  position: absolute;
+  z-index: 9;
+  overflow: hidden;
+  background: var(--surface);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+}
+
+.editor__tooltip-signature {
+  padding: 9px 11px;
+  border-bottom: var(--border-width) solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.editor__tooltip-doc {
+  padding: 9px 11px;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.editor__hint-row {
+  display: flex;
+  gap: var(--space-5);
+  padding: var(--space-2) 11px;
+  border-top: var(--border-width) solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.editor__completion-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: var(--space-2) 11px;
+}
+
+.editor__completion-item--selected {
+  background: var(--surface-2);
+}
+
+.editor__completion-kind {
+  flex: none;
+  width: 22px;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.editor__completion-kind--value {
+  color: var(--syntax-type);
+}
+
+.editor__completion-name {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink);
+}
+
+.editor__completion-signature {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

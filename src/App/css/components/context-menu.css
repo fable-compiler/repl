@@ -1,0 +1,73 @@
+/* Block: context-menu - the editor's own menu, in place of the browser's. */
+.context-menu__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-popover-scrim);
+}
+
+.context-menu {
+    position: fixed;
+    z-index: var(--z-popover);
+    min-width: 232px;
+    padding: var(--space-1);
+    background: var(--surface);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
+}
+
+.context-menu__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink);
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+}
+
+.context-menu__item:hover {
+    background: var(--surface-2);
+}
+
+.context-menu__item:active {
+    background: var(--tint-accent);
+}
+
+.context-menu__item:disabled {
+    color: var(--ink-3);
+    cursor: default;
+}
+
+.context-menu__item:disabled:hover,
+.context-menu__item:disabled:active {
+    background: transparent;
+}
+
+.context-menu__keys {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 20px;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+}
+
+.context-menu__keys .icon {
+    width: 13px;
+    height: 13px;
+}
+
+.context-menu__separator {
+    height: var(--border-width);
+    margin: var(--space-1) 0;
+    background: var(--line);
+}

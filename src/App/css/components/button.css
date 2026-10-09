@@ -1,0 +1,141 @@
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    flex: none;
+    height: var(--control-height);
+    padding: 0 var(--space-5);
+    border: var(--border-width) solid var(--button-border-color, transparent);
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background var(--duration-fast) var(--ease),
+        border-color var(--duration-fast) var(--ease),
+        transform var(--duration-fast) var(--ease),
+        filter var(--duration-fast) var(--ease);
+}
+
+.button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.985);
+}
+
+.button--primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+}
+
+.button--primary:hover {
+    filter: brightness(1.08);
+}
+
+.button--secondary {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+
+.button--secondary:hover {
+    background: var(--surface-2);
+}
+
+.button--ghost {
+    background: transparent;
+}
+
+.button--ghost:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+/* Sits on the brand bar: relative to the bar, not to theme surfaces. */
+.button--on-brand {
+    background: transparent;
+    border-color: var(--rule-on-brand);
+    color: #fff;
+}
+
+.button--on-brand:hover {
+    background: var(--brand-deep);
+}
+
+.button--on-brand:active:not(:disabled) {
+    background: var(--brand-deep);
+    filter: brightness(0.92);
+}
+
+.button--on-brand-primary {
+    background: #fff;
+    color: var(--brand-deep);
+    font-weight: 600;
+}
+
+.button--on-brand-primary:hover {
+    background: rgba(255, 255, 255, 0.88);
+}
+
+.button--icon {
+    width: var(--control-height);
+    padding: 0;
+}
+
+.button__shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    opacity: 0.85;
+}
+
+.button__shortcut .icon {
+    width: 13px;
+    height: 13px;
+}
+
+/* Shown in place of the icon while a compilation is running. */
+.button__spinner {
+    display: none;
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: button-spin 0.6s linear infinite;
+}
+
+.button--busy .button__spinner {
+    display: block;
+}
+
+/* Only the button's own icon: the shortcut badge draws icons of its own. */
+.button--busy > .icon {
+    display: none;
+}
+
+.button--busy {
+    cursor: progress;
+}
+
+@keyframes button-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button__spinner {
+        animation-duration: 2s;
+    }
+}

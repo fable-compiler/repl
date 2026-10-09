@@ -1,0 +1,102 @@
+.examples__category {
+    border-bottom: var(--border-width) solid var(--line);
+}
+
+.examples__toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 9px var(--space-4);
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.examples__toggle:hover {
+    background: var(--surface-2);
+}
+
+.examples__toggle:active {
+    background: var(--line);
+}
+
+.examples__caret {
+    flex: none;
+    width: 9px;
+    font-size: 9px;
+    color: var(--ink-3);
+    transition: transform var(--duration-fast) var(--ease);
+}
+
+.examples__toggle[aria-expanded="true"] .examples__caret {
+    transform: rotate(90deg);
+}
+
+.examples__count {
+    flex: none;
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--ink-3);
+}
+
+.examples__items {
+    display: grid;
+    gap: 1px;
+    padding: var(--space-0) var(--space-2) var(--space-0) var(--space-4);
+}
+
+.examples__item {
+    display: grid;
+    gap: var(--space-0);
+    padding: var(--space-2) 9px;
+    font-family: var(--font-sans);
+    text-align: left;
+}
+
+.examples__item-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.examples__item-name {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.examples__item--active .examples__item-name {
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.examples__open-mark {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.examples__output-only {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0 var(--space-1);
+}
+
+.examples__item-blurb {
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+}

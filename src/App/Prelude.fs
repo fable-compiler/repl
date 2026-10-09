@@ -1,77 +1,34 @@
-module Fable.Repl.Prelude
+[<AutoOpen>]
+module Prelude
 
-open System
-open System.Collections.Generic
 open Fable.Core
+open Fable.Core.JsInterop
+open Fable.Ripple.Dom
+open Glutinum.Web
+open type Glutinum.Web.Exports
 
 [<RequireQualifiedAccess>]
-module Literals =
-    let [<Literal>] REPL_VERSION = "4.2.0" // Do not edit manually
-    let [<Literal>] STORAGE_KEY = "fable-repl"
-    let [<Literal>] MAX_LOGS_LENGTH = 200
-    // let [<Literal>] HOST =
-    let HOST =
-#if DEBUG
-        // "http://localhost:8080"
-        Browser.Dom.window.location.href
-#else
-        "https://fable.io/repl/"
-#endif
+module Platform =
 
-    let (*[<Literal>]*) SAMPLES_JSON_URL = HOST + "samples/samples.json"
-    let (*[<Literal>]*) REPL_LIB_MAP_JSON_URL = HOST + "repl-lib-map.json"
-    let (*[<Literal>]*) WORKER_BUNDLE_URL = HOST + "js/repl/worker.min.js"
-    let (*[<Literal>]*) FABLE_LIBRARY_DIR = HOST + "js/repl/fable-library"
-    let (*[<Literal>]*) FABLE_REPL_LIB_DIR = HOST + "js/repl/fable-repl-lib"
-    let (*[<Literal>]*) METADATA_DIR = HOST + "metadata"
+    // navigator.platform is deprecated but still the only thing every browser agrees on.
+    let isMac = navigator.platform.StartsWith "Mac"
 
-    let EXTRA_REFS =
-        [|"Browser.Blob"
-          "Browser.Event"
-          "Browser.WebStorage"
-          "Browser.Dom"
-          "Browser.WebGL"
-          "Browser.Css"
-          "Browser.MediaQueryList"
-          "Browser.Gamepad"
-          "Fable.Repl.Lib"
-        |]
+let optionally (render: 'a -> DomItem) (value: 'a option) =
+    match value with
+    | Some value -> render value
+    | None -> Html.none
 
-let [<Global>] private setTimeout(f: unit->unit, ms: int): unit = jsNative
+let plural (count: int) (noun: string) =
+    if count = 1 then
+        $"%i{count} %s{noun}"
+    else
+        $"%i{count} %s{noun}s"
 
-type GenericObservable<'T>(?disp: unit->unit) =
-    let listeners = Dictionary<Guid, IObserver<'T>>()
-    member __.Trigger v =
-        for lis in listeners.Values do
-            lis.OnNext v
-    interface IObservable<'T> with
-        member __.Subscribe w =
-            let g = Guid.NewGuid()
-            listeners.Add(g, w)
-            { new IDisposable with
-                member __.Dispose() =
-                    match disp with
-                    | Some disp -> disp()
-                    | None -> ()
-                    listeners.Remove(g) |> ignore }
+[<RequireQualifiedAccess>]
+module LZString =
 
-let createObservable(subscribe: ('T->unit)->unit) : GenericObservable<'T> =
-    let obs = GenericObservable()
-    subscribe obs.Trigger
-    obs
+    let compressToEncodedURIComponent: string -> string =
+        import "compressToEncodedURIComponent" "lz-string"
 
-let debounce (ms: int) (obs: IObservable<'T>): IObservable<'T> =
-    let mutable timeoutActive = false
-    let mutable snapshot = Unchecked.defaultof<'T>
-    let mutable disposable: IDisposable option = None
-    let debouncedObs = GenericObservable(fun () ->
-        disposable |> Option.iter(fun d -> d.Dispose()))
-    disposable <-
-        obs |> Observable.subscribe (fun ev ->
-            snapshot <- ev
-            if not timeoutActive then
-                timeoutActive <- true
-                setTimeout((fun () ->
-                    debouncedObs.Trigger(snapshot)
-                    timeoutActive <- false), ms)) |> Some
-    upcast debouncedObs
+    let decompressFromEncodedURIComponent: string -> string =
+        import "decompressFromEncodedURIComponent" "lz-string"

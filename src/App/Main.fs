@@ -1,1118 +1,1133 @@
-module Fable.Repl.Main
+﻿module Main
 
+open Fable.Ripple
+open Fable.Ripple.Dom
 open Fable.Core
 open Fable.Core.JsInterop
-open Fable.FontAwesome
-open Browser.Types
-open Browser
-open Fetch.Types
-open Elmish
-open Thoth.Elmish
-open Prelude
-open Editor
-open Mouse
-open Thoth.Json
-open Fable.WebWorker
+open REPL.Components.Button
+open REPL.Components.CodeEditor
+open REPL.Components.Panel
+open REPL.Components.Navbar
+open REPL.Components.TargetMenu
+open REPL.Components.ContextMenu
+open REPL.Components.TargetOption
+open REPL.Components.PresetOption
+open REPL.Components.Sidebar
+open REPL.Components.SidebarPanel
+open REPL.Components.Editor
+open REPL.Components.Output
+open REPL.Components.Console
+open REPL.Components.Problems
+open REPL.Components.Dialog
+open REPL.Targets
+open REPL.State
+open REPL.Worker.Protocol
+open Glutinum.Web
+open type Glutinum.Web.Exports
 
-open Feliz
-open Feliz.Bulma
-open Feliz.ReactEditor
+module Store = REPL.State.Settings
 
-type ISavedState =
-    abstract code: string
-    abstract html: string
-    abstract css: string
-    abstract outputCodeActive: bool
+open REPL.Views.Examples
+open REPL.Views.Libraries
+open REPL.Views.Settings
+open REPL.Views.Compilation
+open REPL.Views.About
+open REPL.Views.Shortcuts
 
-let private Worker(): Worker =
-    // importDefault "worker-loader!../../../Fable/src/fable-standalone/src/Worker/Worker.fsproj"
-    Worker.Create(Literals.WORKER_BUNDLE_URL)
+importSideEffects "./css/base.css"
 
-importSideEffects "./userWorker.js"
+let outputBasis =
+    Layout.outputSplit.Signal |> Signal.map (fun r -> $"%.4f{r * 100.}%%")
 
-let private loadState(_key: string): ISavedState = importMember "./js/util.js"
-let private saveState(_key: string, _code: string, _html: string, _cssCode : string, _outputCodeActive: bool): unit = importMember "./js/util.js"
-let private updateQuery(_fsharpCode : string, _htmlCode : string, _cssCode : string): unit = importMember "./js/util.js"
 
-type IEditor = Monaco.Editor.IStandaloneCodeEditor
+let problemsHeight =
+    Layout.problemsSplit.Signal |> Signal.map (fun r -> $"%.4f{r * 100.}%%")
 
-type State =
-    | Loading
-    | Idle
-    | Compiling
-    | Compiled
+let resizer
+    (tooltip: string)
+    (ratioOf: PointerEvent -> DOMRect -> float)
+    (target: Setting<float>)
+    =
+    let initial = target.Value
+    let mutable isDragging = false
 
-[<RequireQualifiedAccess>]
-type OutputTab =
-    | Code
-    | Live
+    let gripOf (ev: PointerEvent) = ev.currentTarget.Value :?> HTMLElement
 
-[<RequireQualifiedAccess>]
-type CodeTab =
-    | FSharp
-    | Html
-    | Css
+    let stop (ev: PointerEvent) =
+        if isDragging then
+            (gripOf ev).releasePointerCapture ev.pointerId
+            isDragging <- false
 
-type DragTarget =
-    | NoTarget
-    | PanelSplitter
+    Html.fragment
+        [
+            attr.title tooltip
 
-type EditorCollapse =
-    | BothExtended
-    | HtmlOnly
-    | FSharpOnly
+            on.pointerDown (fun ev ->
+                (gripOf ev).setPointerCapture ev.pointerId
+                isDragging <- true
+                ev.preventDefault ()
+            )
 
-type Model =
-    {
-        FSharpEditor: IEditor
-        JsEditor: IEditor
-        Worker: ObservableWorker<WorkerAnswer>
-        State: State
-        IFrameUrl : string
-        OutputTab : OutputTab
-        CodeTab : CodeTab
-        CompiledCode: string
-        FSharpCode : string
-        FSharpErrors : Monaco.Editor.IMarkerData[]
-        HtmlCode: string
-        CssCode: string
-        DragTarget : DragTarget
-        PanelSplitRatio : float
-        Sidebar : Sidebar.Model
-        IsProblemsPanelExpanded : bool
-        Logs : ConsolePanel.Log list
-    }
+            on.pointerMove (fun ev ->
+                if isDragging then
+                    let bounds =
+                        (gripOf ev).parentElement.Value.getBoundingClientRect()
 
-type EndCompileStatus = Result<string * string * Fable.Standalone.Error[], string>
+                    target.Set(ratioOf ev bounds)
+            )
 
-type Msg =
-    | SetFSharpEditor of IEditor
-    | SetJsEditor of IEditor
-    | LoadSuccess of version: string
-    | LoadFail
-    | ParseEditorCode
-    | Reset
-    | UrlHashChange
-    | GistLoaded of string*string*string
-    | LoadGistError of exn
-    | LoadGist of string
-    | MarkEditorErrors of Fable.Standalone.Error[]
-    | StartCompile of string option
-    | EndCompile of EndCompileStatus
-    | UpdateStats of CompileStats
-    | ShareableUrlReady of unit
-    | GistUrlReady of string
-    | ShareGistError of exn
-    | NoToken
-    | SetOutputTab of OutputTab
-    | SetCodeTab of CodeTab
-    | ToggleProblemsPanel
-    | SetIFrameUrl of string
-    | PanelDragStarted
-    | PanelDrag of Position
-    | PanelDragEnded
-    | MouseUp
-    | MouseMove of Mouse.Position
-    | AddConsoleLog of string
-    | AddConsoleError of string
-    | AddConsoleWarn of string
-    | SidebarMsg of Sidebar.Msg
-    | ChangeFsharpCode of string
-    | ChangeHtmlCode of string
-    | ChangeCssCode of string
-    | UpdateQueryFailed of exn
-    | RefreshIframe
+            on.pointerUp stop
+            on.pointerCancel stop
 
-// Custom error message
-let errorString (response: Response) =
-    string response.Status + " " + response.StatusText + " for URL " + response.Url
-
-let fetchAs<'T> (url: string) (decoder: Decoder<'T>) (init: RequestProperties list) =
-    promise {
-        let! response = GlobalFetch.fetch(RequestInfo.Url url, Fetch.requestProps init)
-        if not response.Ok then
-            return errorString response |> failwith
-        else
-            let! txt = response.text()
-            return
-                match Decode.fromString decoder txt with
-                | Ok res -> res
-                | Error er -> failwith er
-    }
-
-let private addLog log (model : Model) =
-    { model with
-        Logs =
-            if model.Logs.Length >= Literals.MAX_LOGS_LENGTH then
-                model.Logs.Tail @ [log]
-            else
-                model.Logs @ [log]
-    }
-
-let private saveModel (model: Model) =
-    saveState(Literals.STORAGE_KEY, model.FSharpCode, model.HtmlCode, model.CssCode, model.OutputTab = OutputTab.Code)
-
-let private saveModelAndGenerateHtmlUrl (model: Model) jsCode =
-    saveModel model
-    Generator.generateHtmlBlobUrl model.HtmlCode model.CssCode jsCode
-
-let private clamp min max value =
-    if value >= max
-    then max
-    elif value <= min
-    then min
-    else value
-
-let private postToGist =
-    let decoder = Decode.object (fun get -> get.Required.Field "id" Decode.string)
-    let toContent str = Encode.object ["content", Encode.string str]
-    fun (token,code,html,css) ->
-        promise {
-            let data =
-              Encode.object [
-                "public", Encode.bool true
-                "description", Encode.string Translations.msg_gist_description
-                "files", Encode.object [
-                    yield "fable-repl.fs", toContent code
-                    yield "fable-repl.html", toContent html
-                    if (css:string).Trim() <> "" then
-                       yield "fable-repl.css", toContent css
-                ] ] |> Encode.toString 0
-
-            return! fetchAs "https://api.github.com/gists" decoder
-                [ RequestProperties.Method HttpMethod.POST
-                  RequestProperties.Body !^data
-                  Fetch.requestHeaders [HttpRequestHeaders.Authorization ("token " + token)]
-                ]
-    }
-
-let private loadGist =
-    let recover choice =
-        promise {
-            match choice with
-            | Choice1Of2 url ->
-                return! fetchAs url Decode.string []
-            | Choice2Of2 content ->
-                return content }
-    let innerDecoder =
-        Decode.object (fun get ->
-            if get.Required.Field "truncated" Decode.bool then
-                get.Required.Field "raw_url" Decode.string |> Choice1Of2
-            else
-                get.Required.Field "content" Decode.string |> Choice2Of2)
-
-    let decoder =
-        Decode.object (fun get ->
-            get.Required.At ["files";"fable-repl.fs"] innerDecoder,
-            get.Required.At ["files";"fable-repl.html"] innerDecoder,
-            get.Optional.At ["files";"fable-repl.css"] innerDecoder)
-    fun gist ->
-        let url = "https://api.github.com/gists/" + gist
-        promise {
-            let! (code,html,css) = fetchAs url decoder []
-            let! code = recover code
-            let! html = recover html
-            let! css = css |> Option.map recover |> Option.defaultValue (Promise.lift "")
-            return (code, html, css)
-        }
-
-let private showGlobalErrorToast msg =
-    Toast.message msg
-    |> Toast.title Translations.msg_compilation_failed
-    |> Toast.position Toast.BottomRight
-    |> Toast.icon Fa.Solid.Exclamation
-    |> Toast.noTimeout
-    |> Toast.withCloseButton
-    |> Toast.error
-
-[<Struct>]
-type MyUnion =
-    | U1 of foo: string
-    | U2 of int
-
-open FSharp.Reflection
-
-// let test(u: MyUnion) =
-//     match u with
-//     | U1(bar) ->
-
-let update msg (model : Model) =
-    match msg with
-    | LoadSuccess version ->
-        let activateParsing dispatch =
-            let obs = createObservable(fun trigger ->
-                model.FSharpEditor.getModel().onDidChangeContent(fun _ -> trigger()) |> ignore)
-            debounce 1000 obs
-            |> Observable.add (fun () -> dispatch ParseEditorCode)
-            obs.Trigger() // Trigger a first parse
-
-        let browserAdviceCommand =
-            // if not ReactDeviceDetect.exports.isChrome
-            //     && not ReactDeviceDetect.exports.isSafari then
-
-            //     Toast.message "We recommend using Chrome or Safari, for best performance"
-            //     |> Toast.icon Fa.Solid.Info
-            //     |> Toast.position Toast.BottomRight
-            //     |> Toast.timeout (System.TimeSpan.FromSeconds 5.)
-            //     |> Toast.dismissOnClick
-            //     |> Toast.info
-
-            // else
-                Cmd.none
-
-        { model with
-            State = Idle
-            Sidebar = { model.Sidebar with FableVersion = version }
-        }
-        , Cmd.batch [
-            [ activateParsing ]
-            Cmd.ofMsg (StartCompile None)
-            browserAdviceCommand
+            on.dblClick (fun _ -> target.Set initial)
         ]
 
-    | LoadFail ->
-        let msg = Translations.msg_assemblies_load_failed
-        { model with
-            State = Idle
-        }
-        , showGlobalErrorToast msg
+type private ActiveFile =
+    | FSharpFile
+    | HtmlFile
+    | CssFile
 
-    | ParseEditorCode ->
-        let content = model.FSharpEditor.getModel().getValue (Monaco.Editor.EndOfLinePreference.TextDefined, true)
-        ParseCode(content, model.Sidebar.Options.ToOtherFSharpOptions) |> model.Worker.Post
-        model
-        , Cmd.none
+let private activeFile = Var.create FSharpFile
 
-    | SetFSharpEditor ed ->
-        { model with
-            FSharpEditor = ed
-        }
-        , Cmd.none
+let private html = Var.create REPL.Examples.defaultHtml
 
-    | SetJsEditor ed ->
-        { model with
-            JsEditor = ed
-        }
-        , Cmd.none
+/// A link carries code and nothing else, so what the page opens with is that code and not a
+/// sample: no stylesheet of its own, and nothing for the Examples panel to mark as current.
+let private isShared = window.location.hash.Contains "code="
 
-    | ToggleProblemsPanel ->
-        { model with
-            IsProblemsPanelExpanded = not model.IsProblemsPanelExpanded
-        }
-        , Cmd.none
-
-    | LoadGist gist ->
-        model
-        , Cmd.OfPromise.either loadGist gist GistLoaded LoadGistError
-
-    | Reset ->
-        window.localStorage.removeItem(Literals.STORAGE_KEY)
-        let saved = loadState(Literals.STORAGE_KEY)
-        { model with
-            FSharpCode = saved.code
-            HtmlCode = saved.html
-            CssCode = saved.css
-            CompiledCode = ""
-            IFrameUrl = ""
-            Logs = []
-        }
-        , Router.newUrl Router.Home
-
-    | GistLoaded (code, html, css) ->
-        { model with
-            FSharpCode = code
-            HtmlCode = html
-            CssCode = css
-        }
-        , Cmd.ofMsg (StartCompile (Some code))
-
-    | GistUrlReady gist ->
-        model
-        , Cmd.batch [
-            Router.modifyUrl (Router.LoadGist (Some gist))
-            Cmd.ofMsg (ShareableUrlReady ())
-        ]
-
-    | ShareGistError exn ->
-        JS.console.error exn
-
-        model
-        , Toast.message Translations.msg_gist_token_invalid
-            |> Toast.icon Fa.Solid.ExclamationTriangle
-            |> Toast.position Toast.BottomRight
-            |> Toast.warning
-
-    | NoToken ->
-        model
-        , Toast.message Translations.msg_gist_token_missing
-            |> Toast.icon Fa.Solid.ExclamationTriangle
-            |> Toast.position Toast.BottomRight
-            |> Toast.warning
-
-    | UrlHashChange ->
-        let parsed = loadState(Literals.STORAGE_KEY)
-        { model with
-            FSharpCode = parsed.code
-            HtmlCode = parsed.html
-            CssCode = parsed.css
-        }
-        , Cmd.ofMsg (StartCompile (Some parsed.code))
-
-    | MarkEditorErrors errors ->
-        { model with
-            FSharpErrors = mapErrorToMarker errors
-        }
-        , Cmd.none
-
-    | StartCompile code ->
-        match model.State with
-        | Loading | Compiling ->
-            model
-            , Cmd.none
-
-        | Compiled | Idle ->
-            let code =
-                match code with
-                | Some code -> code
-                | None -> model.FSharpCode
-            let opts = model.Sidebar.Options
-            let language = model.Sidebar.Options.Target
-            CompileCode(code, language, opts.ToOtherFSharpOptions) |> model.Worker.Post
-
-            { model with
-                State = Compiling
-            }
-            , Cmd.none
-
-    | EndCompile result ->
-        match result with
-        | Ok(compiledCode, lang, errors) ->
-            let hasCriticalErrors = errors |> Array.exists (fun e -> not e.IsWarning)
-            if hasCriticalErrors then
-                let toastCmd =
-                    Toast.message Translations.msg_compilation_failed
-                    |> Toast.position Toast.BottomRight
-                    |> Toast.icon Fa.Solid.Exclamation
-                    |> Toast.dismissOnClick
-                    |> Toast.error
-
-                { model with
-                    State = Compiled
-                    FSharpErrors = mapErrorToMarker errors
-                    Logs = [ ConsolePanel.Log.Separator ]
-                }
-                , toastCmd
-
-            else
-                let cmd1 =
-                    match lang.ToLower() with
-                    | "js" | "javascript" -> Cmd.OfFunc.perform (saveModelAndGenerateHtmlUrl model) compiledCode SetIFrameUrl
-                    | _ -> [fun _ -> saveModel model]
-
-                let cmd2 =
-                    Toast.message Translations.msg_compilation_successful
-                    |> Toast.position Toast.BottomRight
-                    |> Toast.icon Fa.Solid.Check
-                    |> Toast.dismissOnClick
-                    |> Toast.success
-
-                { model with
-                    CompiledCode = compiledCode
-                    State = Compiled
-                    FSharpErrors = mapErrorToMarker errors
-                    Logs = [ ConsolePanel.Log.Separator ]
-                }
-                , Cmd.batch [ cmd1; cmd2 ]
-
-        | Error msg ->
-            { model with
-                State = Compiled
-            }
-            , showGlobalErrorToast msg
-
-    | SetIFrameUrl newUrl ->
-        { model with
-            IFrameUrl = newUrl
-        }
-        , Cmd.none
-
-    | SetOutputTab newTab ->
-        { model with
-            OutputTab = newTab
-        }
-        , Cmd.none
-
-    | SetCodeTab newTab ->
-        { model with
-            CodeTab = newTab
-        }
-        , Cmd.none
-
-    | MouseUp ->
-        let cmd =
-            match model.DragTarget with
-            | NoTarget -> Cmd.none
-            | PanelSplitter ->
-                Cmd.ofMsg PanelDragEnded
-
-        model
-        , cmd
-
-    | MouseMove position ->
-        let cmd =
-            match model.DragTarget with
-            | NoTarget -> Cmd.none
-            | PanelSplitter ->
-                Cmd.ofMsg (PanelDrag position)
-
-        model
-        , cmd
-
-    | PanelDragStarted ->
-        { model with
-            DragTarget = PanelSplitter
-        }
-        , Cmd.none
-
-    | PanelDragEnded ->
-        { model with
-            DragTarget = NoTarget
-        }
-        , Cmd.none
-
-    | PanelDrag position ->
-        let offset =
-            if model.Sidebar.IsExpanded then 250. else 0.
-        let splitRatio =
-            position
-            |> (fun p -> p.X - offset)
-            |> (fun w -> w / (window.innerWidth - offset))
-            |> clamp 0.2 0.8
-        // printfn "PANELDRAG: x %f offset %f innerWidth %f splitRatio %f"
-        //     position.X offset window.innerWidth splitRatio
-        { model with
-            PanelSplitRatio = splitRatio
-        }
-        , Cmd.none
-
-    | SidebarMsg msg ->
-        let (subModel, cmd, externalMsg) = Sidebar.update msg model.Sidebar
-        let newModel, extraCmd =
-            match externalMsg with
-            | Sidebar.NoOp -> model, Cmd.none
-            | Sidebar.LoadSample (fsharpCode, htmlCode, cssCode) ->
-                let cmd =
-                    match model.State with
-                    | Loading -> Cmd.none
-                    | _ -> Cmd.ofMsg (StartCompile (Some fsharpCode)) // Trigger a new compilation
-
-                { model with
-                    FSharpCode = fsharpCode
-                    HtmlCode = htmlCode
-                    CssCode = cssCode
-                }
-                , cmd
-
-            | Sidebar.Share ->
-                model
-                , Cmd.OfFunc.either updateQuery (model.FSharpCode, model.HtmlCode, model.CssCode) ShareableUrlReady UpdateQueryFailed
-
-            | Sidebar.Reset ->
-                model
-                , Router.newUrl Router.Reset
-
-            | Sidebar.ShareToGist ->
-                model
-                , match subModel.Options.GistToken with
-                    | Some token ->
-                        Cmd.OfPromise.either postToGist (token, model.FSharpCode, model.HtmlCode, model.CssCode) GistUrlReady ShareGistError
-                    | None ->
-                        Cmd.ofMsg NoToken
-
-            | Sidebar.StartCompile ->
-                model
-                , Cmd.ofMsg (StartCompile None)
-
-            | Sidebar.RefreshIframe ->
-                model
-                , Cmd.ofMsg RefreshIframe
-
-        { newModel with
-            Sidebar = subModel
-        }
-        , Cmd.batch [
-            Cmd.map SidebarMsg cmd
-            extraCmd
-        ]
-
-    | ChangeFsharpCode newCode ->
-        { model with
-            FSharpCode = newCode
-        }
-        , Cmd.none
-
-    | ChangeHtmlCode newCode ->
-        { model with
-            HtmlCode = newCode
-        }
-        , Cmd.none
-
-    | ChangeCssCode newCode ->
-        { model with
-            CssCode = newCode
-        }
-        , Cmd.none
-
-    | ShareableUrlReady () ->
-        model
-        , Toast.message Translations.msg_shareable_url_ready_text
-            |> Toast.title Translations.msg_shareable_url_ready_title
-            |> Toast.position Toast.BottomRight
-            |> Toast.icon Fa.Solid.InfoCircle
-            |> Toast.timeout (System.TimeSpan.FromSeconds 5.)
-            |> Toast.info
-
-    | LoadGistError exn ->
-        JS.console.error exn
-        model
-        , Toast.message Translations.msg_load_gist_error
-            |> Toast.icon Fa.Solid.ExclamationTriangle
-            |> Toast.position Toast.BottomRight
-            |> Toast.warning
-
-    | UpdateQueryFailed exn ->
-        JS.console.error exn
-        model
-        , Toast.message Translations.msg_update_url_failed
-            |> Toast.icon Fa.Solid.ExclamationTriangle
-            |> Toast.position Toast.BottomRight
-            |> Toast.warning
-
-    | UpdateStats stats ->
-        model
-        , Cmd.ofMsg (SidebarMsg (Sidebar.UpdateStats stats))
-
-    | RefreshIframe ->
-        let jsCode = model.JsEditor.getValue()
-        { model with
-            CompiledCode = jsCode
-            Logs = [ ConsolePanel.Log.Separator ]
-        }
-        , Cmd.OfFunc.perform (Generator.generateHtmlBlobUrl model.HtmlCode model.CssCode) jsCode SetIFrameUrl
-
-    | AddConsoleLog content ->
-        model
-        |> addLog (ConsolePanel.Log.Info content)
-        , Cmd.none
-
-    | AddConsoleError content ->
-        model
-        |> addLog (ConsolePanel.Log.Error content)
-        , Cmd.none
-
-    | AddConsoleWarn content ->
-        model
-        |> addLog (ConsolePanel.Log.Warn content)
-        , Cmd.none
-
-let workerCmd (worker : ObservableWorker<_>)=
-    let handler dispatch =
-        worker
-        |> Observable.add (function
-            | Loaded version ->
-                LoadSuccess version |> dispatch
-            | LoadFailed -> LoadFail |> dispatch
-            | ParsedCode errors -> MarkEditorErrors errors |> dispatch
-            | CompilationFinished (code, lang, errors, stats) ->
-                Ok(code, lang, errors) |> EndCompile |> dispatch
-                UpdateStats stats |> dispatch
-            | CompilationsFinished (code, lang, errors, stats) ->
-                Ok(Array.last code, lang, errors) |> EndCompile |> dispatch
-                UpdateStats stats |> dispatch
-            | CompilerCrashed msg -> Error msg |> EndCompile |> dispatch
-            // Do nothing, these will be handled by .PostAndAwaitResponse
-            | FoundTooltip _ -> ()
-            | FoundCompletions _ -> ()
-            | FoundDeclarationLocation _ -> ()
-        )
-    [ handler ]
-
-let init () =
-    let saved = loadState(Literals.STORAGE_KEY)
-    let sidebarModel, sidebarCmd = Sidebar.init ()
-    let worker = ObservableWorker(Worker(), WorkerAnswer.Decoder, "MAIN APP")
-    CreateChecker(Literals.METADATA_DIR, Literals.EXTRA_REFS, Some ".txt", sidebarModel.Options.ToOtherFSharpOptions, None)
-    |> worker.Post
-    let cmd = Cmd.batch [
-                Cmd.ups MouseUp
-                Cmd.move MouseMove
-                Cmd.iframeMessage
-                    { MoveCtor = MouseMove
-                      UpCtor = MouseUp
-                      ConsoleLogCor = AddConsoleLog
-                      ConsoleWarnCor = AddConsoleWarn
-                      ConsoleErrorCor = AddConsoleError }
-                Cmd.map SidebarMsg sidebarCmd
-                workerCmd worker ]
-
-    {
-        State = Loading
-        FSharpEditor = Unchecked.defaultof<IEditor>
-        JsEditor = Unchecked.defaultof<IEditor>
-        Worker = worker
-        IFrameUrl = ""
-        OutputTab = if saved.outputCodeActive then OutputTab.Code else OutputTab.Live
-        CodeTab = CodeTab.FSharp
-        CompiledCode = ""
-        FSharpCode = saved.code
-        FSharpErrors = [||]
-        HtmlCode = saved.html
-        CssCode = saved.css
-        DragTarget = NoTarget
-        PanelSplitRatio = 0.5
-        Sidebar = sidebarModel
-        IsProblemsPanelExpanded = true
-        Logs = []
-    }, cmd
-
-
-let private numberToPercent number =
-    string (number * 100.) + "%"
-
-let private fontSizeClass =
-        function
-        | 11. -> "is-small"
-        | 14. -> "is-medium"
-        | 17. -> "is-large"
-        | _ -> "is-medium"
-
-let private editorOptions (fontSize : float) (fontFamily : string): Monaco.Editor.IEditorConstructionOptions =
-    jsOptions(fun o ->
-        o.language <- Some "html"
-        o.fontSize <- Some fontSize
-        o.theme <- Some "vs-dark"
-        o.minimap <- Some (jsOptions(fun oMinimap ->
-            oMinimap.enabled <- Some false))
-        o.fontFamily <- Some fontFamily
-        o.fontLigatures <- Some (fontFamily = "Fira Code")
-        o.fixedOverflowWidgets <- Some true
-    )
-
-let private editorTabs (activeTab : CodeTab) dispatch =
-    Bulma.tabs [
-        tabs.isCentered
-        tabs.isMedium
-        tabs.isToggle
-        prop.children [
-            Html.ul [
-                Html.li [
-                    if (activeTab = CodeTab.FSharp) then
-                        prop.className "is-active"
-                    prop.onClick (fun _ -> SetCodeTab CodeTab.FSharp |> dispatch)
-                    prop.children [
-                        Html.a [
-                            prop.text "F#"
-                        ]
-                    ]
-                ]
-
-                Html.li [
-                    if (activeTab = CodeTab.Html) then
-                        prop.className "is-active"
-                    prop.onClick (fun _ -> SetCodeTab CodeTab.Html |> dispatch)
-                    prop.children [
-                        Html.a [
-                            prop.text "HTML"
-                        ]
-                    ]
-                ]
-
-                Html.li [
-                    if (activeTab = CodeTab.Css) then
-                        prop.className "is-active"
-                    prop.onClick (fun _ -> SetCodeTab CodeTab.Css |> dispatch)
-                    prop.children [
-                        Html.a [
-                            prop.text "CSS"
-                        ]
-                    ]
-                ]
-            ]
-        ]
-    ]
-
-let private problemsPanel (isExpanded : bool) (errors : Monaco.Editor.IMarkerData[]) (currentTab : CodeTab) dispatch =
-    let bodyDisplay =
-        if isExpanded then
+let private css =
+    Var.create (
+        if isShared then
             ""
         else
-            "is-hidden"
+            REPL.Examples.first.Css
+    )
 
-    let headerIcon =
-        if isExpanded then
-            Fa.Solid.AngleDown
+let private currentExample =
+    Var.create (
+        if isShared then
+            ""
         else
-            Fa.Solid.AngleUp
-
-    let title =
-        if errors.Length = 0 then
-            Html.span [
-                prop.text Translations.msg_problems
-            ]
-        else
-            Html.span [
-                prop.children [
-                    Html.text Translations.msg_problems_info
-                    Html.span [
-                        prop.style [
-                            style.marginLeft (length.em 0.5)
-                        ]
-                        prop.text (string errors.Length)
-                    ]
-                ]
-           ]
-
-    Html.div [
-        prop.className "scrollable-panel is-problem"
-        prop.children [
-            Html.div [
-                prop.className "scrollable-panel-header"
-                prop.onClick (fun _ -> dispatch ToggleProblemsPanel)
-                prop.children [
-                    Html.div [
-                        prop.className "scrollable-panel-header-icon"
-                        prop.children [
-                            Bulma.icon [
-                                Fa.i [ headerIcon; Fa.Size Fa.FaLarge ] [ ]
-                            ]
-                        ]
-                    ]
-
-                    Html.div [
-                        prop.className "scrollable-panel-header-title"
-                        prop.children [ title ]
-                    ]
-
-                    Html.div [
-                        prop.className "scrollable-panel-header-icon"
-                        prop.children [
-                            Bulma.icon [
-                                Fa.i [ headerIcon; Fa.Size Fa.FaLarge ] [ ]
-                            ]
-                        ]
-                    ]
-                ]
-            ]
-
-            Html.div [
-                prop.className ("scrollable-panel-body " + bodyDisplay)
-                prop.children [
-                    for error in errors do
-                        match error.severity with
-                        | Monaco.MarkerSeverity.Error
-                        | Monaco.MarkerSeverity.Warning ->
-                            let (faIcon, colorProperty, colorClass) =
-                                match error.severity with
-                                | Monaco.MarkerSeverity.Error -> Fa.Solid.TimesCircle, color.isDanger, "is-danger"
-                                | Monaco.MarkerSeverity.Warning -> Fa.Solid.ExclamationTriangle, color.isWarning, "is-warning"
-                                | _ -> failwith Translations.msg_fatal_error, color.isDanger, ""
-
-                            Html.div [
-                                prop.className ("scrollable-panel-body-row " + colorClass)
-                                prop.onClick (fun _ ->
-                                    if currentTab <> CodeTab.FSharp then
-                                        SetCodeTab CodeTab.FSharp |> dispatch
-                                    ReactEditor.Dispatch.cursorMove "fsharp_cursor_jump" error
-                                )
-                                prop.children [
-                                    Bulma.icon [
-                                        icon.isSmall
-                                        colorProperty
-                                        prop.children [
-                                            Fa.i [ faIcon ] []
-                                        ]
-                                    ]
-
-                                    Html.span [
-                                        prop.className "scrollable-panel-body-row-description"
-                                        prop.text error.message
-                                    ]
-
-                                    Html.span [
-                                        prop.className "scrollable-panel-body-row-position"
-                                        prop.children [
-                                            Html.text "("
-                                            Html.text (string error.startLineNumber)
-                                            Html.text ","
-                                            Html.text (string error.startColumn)
-                                            Html.text ")"
-                                        ]
-                                    ]
-                                ]
-                            ]
-                        | _ -> ()
-                ]
-            ]
-        ]
-    ]
-
-
-let private registerCompileCommand dispatch =
-    System.Func<_,_,_>(
-        fun (editor : Monaco.Editor.IStandaloneCodeEditor) (monacoModule : Monaco.IExports) ->
-            let triggerCompile () = StartCompile None |> dispatch
-            editor.addCommand(monacoModule.KeyMod.Alt ||| int Monaco.KeyCode.Enter, triggerCompile, "") |> ignore
-            editor.addCommand(monacoModule.KeyMod.CtrlCmd ||| int Monaco.KeyCode.KEY_S, triggerCompile, "") |> ignore
+            REPL.Examples.firstKey
     )
 
-let private onJsEditorDidMount model dispatch =
-    System.Func<_,_,_>(
-        fun (editor : Monaco.Editor.IStandaloneCodeEditor) (monacoModule : Monaco.IExports) ->
-            if not (isNull editor) then
-                dispatch (SetJsEditor editor)
-                let triggerCompile () = RefreshIframe |> dispatch
-                editor.addCommand(monacoModule.KeyMod.Alt ||| int Monaco.KeyCode.Enter, triggerCompile, "") |> ignore
-                editor.addCommand(monacoModule.KeyMod.CtrlCmd ||| int Monaco.KeyCode.KEY_S, triggerCompile, "") |> ignore
+let private targetMenuOpen = Var.create false
+
+let private presetMenuOpen = Var.create false
+
+let private defaultCode = REPL.Examples.first.Code
+
+/// The code is carried in the fragment, so a link needs no server. The library set goes with
+/// it: a snippet only compiles against the libraries it was written for.
+let private fragment =
+    window.location.hash.TrimStart '#'
+    |> fun hash -> hash.Split '&'
+    |> Array.choose (fun part ->
+        match part.Split([| '=' |], 2) with
+        | [| key; value |] -> Some(key, value)
+        | _ -> None
+    )
+    |> Map.ofArray
+
+let private sharedCode =
+    fragment
+    |> Map.tryFind "code"
+    |> Option.bind (fun value ->
+        try
+            Some(LZString.decompressFromEncodedURIComponent value)
+        with _ ->
+            None
     )
 
-let private onFSharpEditorDidMount model dispatch =
-    System.Func<_,_,_>(
-        fun (editor : Monaco.Editor.IStandaloneCodeEditor) (monacoModule : Monaco.IExports) ->
-            if not (isNull editor) then
-                dispatch (SetFSharpEditor editor)
+let private sharedPreset = fragment |> Map.tryFind "libs"
 
-                // Because we have access to the monacoModule here,
-                // register the different provider needed for F# editor
-                let getTooltip line column lineText =
-                    async {
-                        let id = System.Guid.NewGuid()
-                        return! model.Worker.PostAndAwaitResponse(GetTooltip(id, line, column, lineText), function
-                            | FoundTooltip(id2, lines) when id = id2 -> Some lines
-                            | _ -> None)
-                    }
+let private code = Var.create (sharedCode |> Option.defaultValue defaultCode)
 
-                let tooltipProvider = Editor.createTooltipProvider getTooltip
-                monacoModule.languages.registerHoverProvider("fsharp", tooltipProvider) |> ignore
 
-                let getDeclarationLocation uri line column lineText =
-                    async {
-                        let id = System.Guid.NewGuid()
-                        return! model.Worker.PostAndAwaitResponse(GetDeclarationLocation(id, line, column, lineText), function
-                            | FoundDeclarationLocation(id2, res) when id = id2 ->
-                                res |> Option.map (fun (line1, col1, line2, col2) ->
-                                    uri, line1, col1, line2, col2) |> Some
-                            | _ -> None)
-                    }
+/// Nothing compiled against the set being left is worth keeping on screen, and a rejected
+/// switch has already put the status back to what it holds.
+let private switchTo (preset: REPL.Presets.Preset) =
+    Preview.reset ()
+    currentExample.Set ""
 
-                let editorUri = editor.getModel().uri
-                let definitionProvider = Editor.createDefinitionProvider (getDeclarationLocation editorUri)
-                monacoModule.languages.registerDefinitionProvider("fsharp", definitionProvider) |> ignore
+    Compiler.load preset
+    |> Promise.map (fun () -> Compiler.compile (code.Peek()))
+    |> Promise.catchEnd ignore
 
-                let getCompletion line column lineText =
-                    async {
-                        let id = System.Guid.NewGuid()
-                        return! model.Worker.PostAndAwaitResponse(GetCompletions(id, line, column, lineText), function
-                            | FoundCompletions(id2, lines) when id = id2 -> Some lines
-                            | _ -> None)
-                    }
 
-                let completionProvider = Editor.createCompletionProvider getCompletion
-                monacoModule.languages.registerCompletionItemProvider("fsharp", completionProvider) |> ignore
+let private shortcutsOpen = Var.create false
 
-                (registerCompileCommand dispatch).Invoke(editor, monacoModule)
+/// Closing puts focus back on the button that opened it, as a dialog is expected to.
+let private closeShortcuts () =
+    shortcutsOpen.Set false
+
+    document.querySelector $".{c.navbar__tail} .{c.``button--icon``}"
+    |> Option.iter (fun button -> (unbox<HTMLElement> button).focus())
+
+let private shortcutsDialog () =
+    Dialog.scrim (
+        [
+            Dialog.dialog (
+                "Keyboard shortcuts",
+                [
+                    Dialog.header ("Keyboard shortcuts", closeShortcuts)
+                    Shortcuts.view ()
+                    Shortcuts.footnote ()
+                ],
+                isWide = true
+            )
+        ],
+        onClick =
+            fun event ->
+                if event.target = event.currentTarget then
+                    closeShortcuts ()
     )
 
+let private editorMenu () =
+    let x, y = EditorMenu.position ()
 
-let private editorArea model dispatch =
-    Html.div [
-        prop.className "vertical-panel"
-        prop.style [
-            style.width (length.percent (model.PanelSplitRatio * 100.))
-            style.position.relative
-        ]
-        prop.children [
-            editorTabs model.CodeTab dispatch
-            // Html editor
-            ReactEditor.editor [
-                editor.options (editorOptions model.Sidebar.Options.FontSize model.Sidebar.Options.FontFamily)
-                editor.value model.HtmlCode
-                editor.isHidden (model.CodeTab <> CodeTab.Html)
-                editor.customClass (fontSizeClass model.Sidebar.Options.FontSize)
-                editor.onChange (ChangeHtmlCode >> dispatch)
-                editor.editorDidMount (registerCompileCommand dispatch)
-                editor.language "html"
-            ]
-            // Css editor
-            ReactEditor.editor [
-                editor.options (editorOptions model.Sidebar.Options.FontSize model.Sidebar.Options.FontFamily)
-                editor.value model.CssCode
-                editor.isHidden (model.CodeTab <> CodeTab.Css)
-                editor.customClass (fontSizeClass model.Sidebar.Options.FontSize)
-                editor.onChange (ChangeCssCode >> dispatch)
-                editor.editorDidMount (registerCompileCommand dispatch)
-                editor.language "css"
-            ]
-            // F# editor
-            ReactEditor.editor [
-                editor.options (editorOptions model.Sidebar.Options.FontSize model.Sidebar.Options.FontFamily)
-                editor.value model.FSharpCode
-                editor.isHidden (model.CodeTab <> CodeTab.FSharp)
-                editor.onChange (ChangeFsharpCode >> dispatch)
-                editor.errors model.FSharpErrors
-                editor.eventId "fsharp_cursor_jump"
-                editor.customClass (fontSizeClass model.Sidebar.Options.FontSize)
-                editor.editorDidMount (onFSharpEditorDidMount model dispatch)
-                editor.language "fsharp"
-            ]
-            problemsPanel model.IsProblemsPanelExpanded model.FSharpErrors model.CodeTab dispatch
-        ]
-    ]
+    ContextMenu.scrim (
+        EditorMenu.close,
+        [ ContextMenu.menu (x, y, EditorMenu.close, EditorMenu.items) ]
+    )
 
-let private outputTabs (activeTab : OutputTab) dispatch =
-    Bulma.tabs [
-        tabs.isCentered
-        tabs.isMedium
-        tabs.isToggle
-        prop.children [
-            Html.ul [
+let private targetPopover =
+    {
+        Id = "target-menu"
+        Anchor = "target-anchor"
+        Label = "Compilation target"
+        RowClass = c.``target-option``
+        ActiveClass = c.``target-option--active``
+    }
 
-                Html.li [
-                    if (activeTab = OutputTab.Live) then
-                        prop.className "is-active"
-                    prop.onClick (fun _ ->
-                        SetOutputTab OutputTab.Live |> dispatch
+let private presetPopover =
+    {
+        Id = "preset-menu"
+        Anchor = "preset-anchor"
+        Label = "Libraries"
+        RowClass = c.``preset-option``
+        ActiveClass = c.``preset-option--active``
+    }
+
+/// Closing by any route puts focus back where it came from, as a menu is expected to.
+let private closeMenu (popover: Popover) (isOpen: Var<bool>) () =
+    isOpen.Set false
+
+    document.querySelector $"#{popover.Anchor} .{c.navbar__chip}"
+    |> Option.iter (fun chip -> (unbox<HTMLElement> chip).focus())
+
+let private closeTargetMenu = closeMenu targetPopover targetMenuOpen
+
+let private closePresetMenu = closeMenu presetPopover presetMenuOpen
+
+let private targetMenu () =
+    TargetMenu.menu (
+        closeTargetMenu,
+        [
+            TargetMenu.heading "Compiles to"
+
+            TargetMenu.list (
+                Target.all
+                |> List.map (fun target ->
+                    let isActive =
+                        Store.target.Signal
+                        |> Signal.map (fun current -> current = target)
+
+                    TargetOption.option (
+                        target,
+                        isActive = isActive,
+                        onClick =
+                            fun target ->
+                                Store.target.Set target
+                                closeTargetMenu ()
                     )
-                    prop.children [
-                        Html.a [
-                            prop.text Translations.msg_live_sample_text
-                        ]
-                    ]
-                ]
+                )
+            )
 
-                Html.li [
-                    if (activeTab = OutputTab.Code) then
-                        prop.className "is-active"
-                    prop.onClick (fun _ ->
-                        SetOutputTab OutputTab.Code |> dispatch
+            TargetMenu.footer (
+                "More in Settings",
+                fun _ ->
+                    closeTargetMenu ()
+                    Layout.select SettingsPanel
+            )
+        ],
+        targetPopover
+    )
+
+let private presetMenu () =
+    TargetMenu.menu (
+        closePresetMenu,
+        [
+            TargetMenu.heading "Libraries"
+
+            Html.each (
+                Compiler.presets |> Signal.map Array.ofList,
+                _.Name,
+                fun preset ->
+                    let isActive =
+                        Compiler.currentPreset
+                        |> Signal.map (fun current -> current = Some preset)
+
+                    PresetOption.option (
+                        preset,
+                        isActive,
+                        fun preset ->
+                            switchTo preset
+                            closePresetMenu ()
                     )
-                    prop.children [
-                        Html.a [
-                            prop.text Translations.msg_code_text
-                        ]
-                    ]
-                ]
-            ]
-        ]
-    ]
+            )
+            |> List.singleton
+            |> TargetMenu.list
+        ],
+        presetPopover
+    )
 
-let private toggleDisplay cond =
-    if cond then "" else "is-hidden"
+/// Only the Examples panel has categories to fold, so the slot is empty for the others.
+let private exampleActions =
+    Html.show (
+        Layout.currentPanel |> Signal.map (fun panel -> panel = ExamplesPanel),
+        fun () ->
+            Html.div
+                [
+                    attr.className c.``sidebar-panel__actions``
 
-let private viewIframe isShown url =
-    Html.iframe [
-        prop.src url
-        prop.className (toggleDisplay isShown)
-    ]
-
-let private viewCodeEditor (model: Model) dispatch =
-    let fontFamily = model.Sidebar.Options.FontFamily
-    let options = jsOptions<Monaco.Editor.IEditorConstructionOptions>(fun o ->
-                        let minimapOptions = jsOptions<Monaco.Editor.IEditorMinimapOptions>(fun oMinimap ->
-                            oMinimap.enabled <- Some false
-                        )
-                        o.fontSize <- Some model.Sidebar.Options.FontSize
-                        o.theme <- Some "vs-dark"
-                        o.minimap <- Some minimapOptions
-                        o.readOnly <- Some true
-                        o.fontFamily <- Some fontFamily
-                        o.fontLigatures <- Some (fontFamily = "Fira Code")
+                    SidebarPanel.action (
+                        "Expand all categories",
+                        Icons.expandAll (),
+                        ExampleCategories.expandAll
                     )
 
-    ReactEditor.editor [
-        editor.options options
-        editor.value model.CompiledCode
-        editor.isHidden (model.OutputTab <> OutputTab.Code)
-        editor.customClass (fontSizeClass model.Sidebar.Options.FontSize)
-        editor.editorDidMount (onJsEditorDidMount model dispatch)
-        editor.language (model.Sidebar.Options.Target.ToLower())
-    ]
-
-let private outputArea model dispatch =
-    let isLiveViewShown = model.OutputTab = OutputTab.Live
-
-    Html.div [
-        prop.className "output-container"
-        prop.style [
-            style.width (length.percent ((1. - model.PanelSplitRatio) * 100.))
-        ]
-        prop.children [
-            outputTabs model.OutputTab dispatch
-
-            Html.div [
-                prop.className "output-content"
-                prop.style [
-                    style.height (length.percent 100)
+                    SidebarPanel.action (
+                        "Collapse all categories",
+                        Icons.collapseAll (),
+                        ExampleCategories.collapseAll
+                    )
                 ]
-                prop.children [
-                    if model.State = Loading then
-                        Html.div [
-                            prop.classes [
-                                "is-loading title has-text-centered"
-                                if isLiveViewShown then "is-hidden"
-                            ]
-                            prop.style [
-                                style.height (length.percent 100)
-                                style.fontSize (length.em 1.2)
-                            ]
-                        ]
-                    else
-                        viewIframe isLiveViewShown model.IFrameUrl
-                    viewCodeEditor model dispatch
-                    ConsolePanel.consolePanel { Logs = model.Logs }
-                ]
-            ]
-        ]
-    ]
+    )
 
-let view (model: Model) dispatch =
-    Elmish.React.Common.lazyView2
-        (fun model dispatch ->
-            let isDragging =
-                match model.DragTarget with
-                | PanelSplitter -> true
-                | NoTarget -> false
-
-            Html.div [
-                if isDragging then
-                    prop.className "is-unselectable"
-
-                prop.children [
-                    Html.div [
-                        prop.className "page-content"
-                        prop.children [
-                            Sidebar.view (model.State = State.Compiling) model.Sidebar (SidebarMsg >> dispatch)
-
-                            Html.div [
-                                prop.className "main-content"
-                                prop.children [
-                                    editorArea model dispatch
-
-                                    Html.div [
-                                        prop.className "horizontal-resize"
-                                        prop.onMouseDown (fun ev ->
-                                            // This prevents text selection in Safari
-                                            ev.preventDefault()
-                                            dispatch PanelDragStarted
-                                        )
-                                    ]
-
-                                    outputArea model dispatch
-                                ]
-                            ]
-                        ]
-                    ]
-                ]
-            ]
+let private renderSidePanel
+    (onPick: string -> REPL.Examples.Example -> unit)
+    (panel: SidePanel)
+    =
+    match panel with
+    | ExamplesPanel -> Examples.view (currentExample, onPick)
+    | LibrariesPanel ->
+        Libraries.view (
+            Compiler.presets,
+            Compiler.currentPreset,
+            Compiler.currentPackages,
+            switchTo
         )
-        model
-        dispatch
+    | SettingsPanel -> Settings.view ()
+    | CompilationPanel ->
+        Html.div
+            [
+                Html.dynamic (fun () ->
+                    match Compiler.timings.Value with
+                    | None -> Compilation.note "Nothing has been compiled yet."
+                    | Some timings ->
+                        Compilation.view
+                            [
+                                {
+                                    Label = "Checker"
+                                    Milliseconds = int timings.Checker
+                                }
+                                {
+                                    Label = "Parse and check"
+                                    Milliseconds = int timings.Parsing
+                                }
+                                {
+                                    Label = "Fable transform"
+                                    Milliseconds = int timings.Transform
+                                }
+                            ]
+                )
+            ]
+    | AboutPanel -> About.view [ "Fable", Compiler.fableVersion ]
+
+
+let private showGenerated = Var.create false
+
+let private onlyErrors = Var.create false
+let private onlyWarnings = Var.create false
+
+/// With neither chip picked everything shows; picking one narrows to it.
+let private visibleDiagnostics =
+    Signal.map2
+        (fun (diagnostics: Diagnostic[]) (errors, warnings) ->
+            if errors = warnings then
+                diagnostics
+            else
+                diagnostics
+                |> Array.filter (fun diagnostic -> diagnostic.IsError = errors)
+        )
+        Compiler.diagnostics
+        (Signal.map2 (fun e w -> e, w) onlyErrors onlyWarnings)
+
+/// FCS quotes the name it could not resolve. Every one of these reads "... 'Feliz' is not
+/// defined", so the quoted part is the only thing worth matching on.
+let private undefinedName (diagnostic: Diagnostic) =
+    if diagnostic.Code <> "FS0039" then
+        None
+    else
+        match diagnostic.Message.Split '\'' with
+        | [| _; name; _ |] -> Some name
+        | _ -> None
+
+/// The library set that would resolve the errors on screen, when they all point at the same
+/// one. Nothing is suggested while they disagree: the code would need more than a switch.
+let private missingLibraries =
+    Compiler.diagnostics
+    |> Signal.map (fun diagnostics ->
+        let holders =
+            diagnostics
+            |> Array.filter _.IsError
+            |> Array.choose (undefinedName >> Option.bind Compiler.holderOf)
+            |> Array.distinct
+
+        match holders with
+        | [| holder |] -> Some holder
+        | _ -> None
+    )
+
+let private shareLabel = Var.create "Share"
+
+let private share _ =
+    let encoded = LZString.compressToEncodedURIComponent code.Value
+
+    let libs =
+        Compiler.currentPreset.Value
+        |> Option.map (fun preset -> $"libs=%s{preset.Name}&")
+        |> Option.defaultValue ""
+
+    window.history.pushState (null, "", $"#%s{libs}code=%s{encoded}")
+
+    window.navigator.clipboard.writeText window.location.href
+    |> Promise.iter (fun () -> shareLabel.Set "Link copied")
+    |> ignore
+
+    JS.setTimeout (fun () -> shareLabel.Set "Share") 2000 |> ignore
+
+let private load (key: string) (example: REPL.Examples.Example) =
+    code.Set example.Code
+    CodeEditor.replace example.Code
+    html.Set example.Html
+    css.Set example.Css
+    activeFile.Set FSharpFile
+    currentExample.Set key
+    Compiler.clear ()
+    Preview.reset ()
+
+    match example.Preset with
+    | Some preset ->
+        Compiler.load preset
+        |> Promise.map (fun () -> Compiler.compile example.Code)
+        |> Promise.catchEnd ignore
+    | None -> Compiler.compile example.Code
+
+let private reset _ =
+    load REPL.Examples.firstKey REPL.Examples.first
+    window.history.replaceState (null, "", window.location.pathname)
+
+let private run _ = Compiler.compile code.Value
+
+let private editorPanel =
+    Panel.panel (
+        c.editor,
+        [
+            attr.ref (fun (el: HTMLElement) ->
+                let style = el.style
+
+                Signal.autorun (fun () ->
+                    style.setProperty (
+                        "--problems-height",
+                        Some problemsHeight.Value
+                    )
+                )
+            )
+
+            Panel.tabs
+                [
+                    let tab (dot: DomItem) (name: string) file =
+                        Panel.tab (
+                            [
+                                dot
+                                Html.text name
+                            ],
+                            isActive =
+                                (activeFile
+                                 |> Signal.map (fun current -> current = file)),
+                            onClick = fun _ -> activeFile.Set file
+                        )
+
+                    tab Editor.fileDotFs "Program.fs" FSharpFile
+                    tab Editor.fileDotHtml "index.html" HtmlFile
+                    tab Editor.fileDotCss "style.css" CssFile
+
+                    Panel.spacer
+                ]
+
+            // All three stay mounted: each owns its CodeMirror instance and its history.
+            Editor.surface
+                [
+                    Html.div
+                        [
+                            attr.className c.editor__file
+                            attr.toggleClass (
+                                c.``editor__file--hidden``,
+                                activeFile
+                                |> Signal.map (fun f -> f <> FSharpFile)
+                            )
+
+                            CodeEditor.editor (code, Store.indentSize.Signal)
+                        ]
+
+                    Html.div
+                        [
+                            attr.className c.editor__file
+                            attr.toggleClass (
+                                c.``editor__file--hidden``,
+                                activeFile
+                                |> Signal.map (fun f -> f <> HtmlFile)
+                            )
+
+                            CodeEditor.plain (
+                                html,
+                                Language.Html,
+                                Store.indentSize.Signal
+                            )
+                        ]
+
+                    Html.div
+                        [
+                            attr.className c.editor__file
+                            attr.toggleClass (
+                                c.``editor__file--hidden``,
+                                activeFile |> Signal.map (fun f -> f <> CssFile)
+                            )
+
+                            CodeEditor.plain (
+                                css,
+                                Language.Css,
+                                Store.indentSize.Signal
+                            )
+                        ]
+                ]
+
+            Html.div
+                [
+                    attr.classes
+                        [
+                            c.app__grip
+                            c.``app__grip--flush``
+                        ]
+
+                    Layout.problemsSplit
+                    |> resizer
+                        "Drag to resize the panel"
+                        (fun ev bounds ->
+                            (bounds.bottom - ev.clientY) / bounds.height
+                        )
+                ]
+
+            Problems.header
+                [
+                    Problems.title "Problems"
+
+                    Html.dynamic (fun () ->
+                        Problems.errorFilter (
+                            plural Compiler.errorCount.Value "error",
+                            isActive = onlyErrors,
+                            onClick =
+                                fun _ ->
+                                    onlyWarnings.Set false
+                                    onlyErrors.Set(not onlyErrors.Value)
+                        )
+                    )
+
+                    Html.dynamic (fun () ->
+                        Problems.warningFilter (
+                            plural Compiler.warningCount.Value "warning",
+                            isActive = onlyWarnings,
+                            onClick =
+                                fun _ ->
+                                    onlyErrors.Set false
+                                    onlyWarnings.Set(not onlyWarnings.Value)
+                        )
+                    )
+
+                    Html.span [ attr.className c.panel__spacer ]
+
+                    Html.show (
+                        Signal.map2
+                            (fun errors warnings -> errors || warnings)
+                            onlyErrors
+                            onlyWarnings,
+                        fun () ->
+                            Problems.clear (
+                                "Clear filter",
+                                fun _ ->
+                                    onlyErrors.Set false
+                                    onlyWarnings.Set false
+                            )
+                    )
+                ]
+
+            Html.dynamic (fun () ->
+                match missingLibraries.Value with
+                | Some holder ->
+                    Problems.hint (
+                        $"Those names are in the %s{holder.Name} library set.",
+                        $"Switch to %s{holder.Name}",
+                        fun () -> switchTo holder
+                    )
+                | None -> Html.none
+            )
+
+            Problems.body
+                [
+                    Html.each (
+                        visibleDiagnostics,
+                        (fun diagnostic ->
+                            $"%s{diagnostic.Location}:%s{diagnostic.Message}"
+                        ),
+                        fun diagnostic ->
+                            Problems.row (
+                                diagnostic.Message,
+                                diagnostic.Location,
+                                code = diagnostic.Code,
+                                isWarning = not diagnostic.IsError,
+                                onClick =
+                                    fun () ->
+                                        CodeEditor.reveal (
+                                            diagnostic.StartLine,
+                                            diagnostic.StartColumn
+                                        )
+                            )
+                    )
+                ]
+        ]
+    )
+
+let private runsInBrowser = Store.target.Signal |> Signal.map _.RunsInBrowser
+
+/// Nothing writes to the console for a target the browser cannot run.
+let private isGenerated =
+    Signal.map2
+        (fun wanted runs -> wanted || not runs)
+        showGenerated
+        runsInBrowser
+
+let private selectConsole () =
+    if runsInBrowser.Peek() then
+        showGenerated.Set false
+
+let private outputPanel () =
+    Panel.panel (
+        c.output,
+        [
+            Panel.header
+                [
+                    Output.title "Live preview"
+                    Panel.spacer
+                    Html.dynamic (fun () ->
+                        Panel.status (
+                            if Compiler.isBusy.Value then
+                                "Compiling"
+                            elif Compiler.errorCount.Value > 0 then
+                                "Failed"
+                            elif Compiler.timings.Value.IsSome then
+                                "Compiled"
+                            else
+                                "Idle"
+                        )
+                    )
+                ]
+
+            Output.preview [ Output.frame Preview.page ]
+        ]
+    )
+
+let private consolePanel =
+    Panel.panel (
+        c.console,
+        [
+            Html.dynamic (fun () ->
+                let target = Store.target.Signal.Value
+
+                if target.RunsInBrowser then
+                    Panel.tabs
+                        [
+                            Panel.tab (
+                                [ Html.text "Console" ],
+                                isActive = (isGenerated |> Signal.map not),
+                                onClick = fun _ -> showGenerated.Set false
+                            )
+                            Panel.tab (
+                                [ Html.text $"Generated %s{target.Name}" ],
+                                isActive = isGenerated,
+                                onClick = fun _ -> showGenerated.Set true
+                            )
+                        ]
+                else
+                    Panel.header
+                        [
+                            Panel.title $"Generated %s{target.Name}"
+                            Panel.spacer
+                            Panel.hint target.Note
+                        ]
+            )
+
+            Html.dynamic (fun () ->
+                if isGenerated.Value then
+                    CodeEditor.readOnly (
+                        Compiler.generated,
+                        Store.target.Signal |> Signal.map Language.ofTarget
+                    )
+                else
+                    Console.body
+                        [
+                            Html.each (
+                                Preview.log |> Signal.map Array.ofList,
+                                (fun entry -> $"%s{entry.Time}:%s{entry.Text}"),
+                                fun entry ->
+                                    Console.row (
+                                        entry.Time,
+                                        entry.Text,
+                                        match entry.Level with
+                                        | LogLevel.Warning -> Warning
+                                        | LogLevel.Error -> Error
+                                        | LogLevel.Info -> Info
+                                    )
+                            )
+                        ]
+            )
+        ]
+    )
+
+let main =
+    Html.main
+        [
+            attr.className c.app__main
+
+            attr.ref (fun (el: HTMLElement) ->
+                let style = el.style
+
+                Signal.autorun (fun () ->
+                    let left = Layout.editorSplit.Signal.Value
+                    style.setProperty ("--split-left", Some $"%.4f{left}")
+
+                    style.setProperty (
+                        "--split-right",
+                        Some $"%.4f{1. - left}"
+                    )
+                )
+            )
+
+            Html.div
+                [
+                    attr.classes
+                        [
+                            c.app__column
+                            c.``app__column--editor``
+                        ]
+
+                    editorPanel
+                ]
+
+            Html.div
+                [
+                    attr.classes
+                        [
+                            c.app__grip
+                            c.``app__grip--vertical``
+                        ]
+
+                    Layout.editorSplit
+                    |> resizer
+                        "Drag to resize panels"
+                        (fun ev bounds ->
+                            (ev.clientX - bounds.left) / bounds.width
+                        )
+                ]
+
+            Html.div
+                [
+                    attr.classes
+                        [
+                            c.app__column
+                            c.``app__column--output``
+                        ]
+
+                    attr.ref (fun (el: HTMLElement) ->
+                        let style = el.style
+
+                        Signal.autorun (fun () ->
+                            style.setProperty (
+                                "--output-basis",
+                                Some outputBasis.Value
+                            )
+                        )
+                    )
+
+                    Html.show (runsInBrowser, outputPanel)
+
+                    Html.show (
+                        runsInBrowser,
+                        fun () ->
+                            Html.div
+                                [
+                                    attr.classes
+                                        [
+                                            c.app__grip
+                                            c.``app__grip--horizontal``
+                                        ]
+
+                                    Layout.outputSplit
+                                    |> resizer
+                                        "Drag to resize panels"
+                                        (fun ev bounds ->
+                                            (ev.clientY - bounds.top)
+                                            / bounds.height
+                                        )
+                                ]
+                    )
+
+                    consolePanel
+                ]
+        ]
+
+let view () =
+
+    let themeOption (theme: Theme) =
+        let isActive =
+            Theme.current |> Signal.map (fun current -> theme = current)
+
+        Navbar.themeOption (theme.Icon, isActive, fun () -> Theme.set theme)
+
+    Html.div
+        [
+            attr.className c.app
+
+            Html.div [ attr.className c.app__hairline ]
+
+            Navbar.navbar
+                [
+                    Navbar.brand
+                        [
+                            Navbar.wordmark "Fable"
+                            Navbar.product "REPL"
+                            Navbar.version (
+                                Signal.map2
+                                    (fun (status: CompilerStatus) version ->
+                                        match status with
+                                        | Starting _ -> "Loading"
+                                        | Switching(_, wanted) ->
+                                            $"Loading %s{wanted.Name}"
+                                        | Failed _ -> "Unavailable"
+                                        | Ready _ ->
+                                            if version = "" then
+                                                ""
+                                            else
+                                                $"v%s{version}"
+                                    )
+                                    Compiler.currentStatus
+                                    Compiler.fableVersion,
+                                isLoading =
+                                    (Compiler.currentStatus
+                                     |> Signal.map _.IsLoading),
+                                hasFailed =
+                                    (Compiler.currentStatus
+                                     |> Signal.map (fun status ->
+                                         match status with
+                                         | Failed _ -> true
+                                         | _ -> false
+                                     ))
+                            )
+                        ]
+
+                    Navbar.start
+                        [
+                            Button.onBrandPrimary (
+                                Store.target.Signal
+                                |> Signal.map (fun target ->
+                                    if target.RunsInBrowser then
+                                        "Run"
+                                    else
+                                        "Compile"
+                                ),
+                                run,
+                                isBusy = Compiler.isBusy,
+                                shortcut = Shortcut.modEnter,
+                                icon = Icons.play ()
+                            )
+                            Html.dynamic (fun () ->
+                                Button.onBrand (shareLabel.Value, share)
+                            )
+
+                            Button.onBrand ("Reset", reset)
+                        ]
+
+                    Navbar.tail
+                        [
+                            Navbar.targetAnchor (
+                                presetPopover.Anchor,
+                                [
+                                    Navbar.chip (
+                                        "Libraries",
+                                        Compiler.currentPreset
+                                        |> Signal.map (
+                                            Option.map _.Name
+                                            >> Option.defaultValue "none"
+                                        ),
+                                        presetPopover.Id,
+                                        isLoading =
+                                            (Compiler.currentStatus
+                                             |> Signal.map _.IsLoading),
+                                        isOpen = presetMenuOpen,
+                                        onClick =
+                                            fun _ ->
+                                                presetMenuOpen.Set(
+                                                    not presetMenuOpen.Value
+                                                )
+                                    )
+
+                                    Html.show (
+                                        presetMenuOpen,
+                                        fun () ->
+                                            TargetMenu.scrim (fun _ ->
+                                                closePresetMenu ()
+                                            )
+                                    )
+
+                                    Html.show (presetMenuOpen, presetMenu)
+                                ]
+                            )
+
+                            Navbar.targetAnchor (
+                                targetPopover.Anchor,
+                                [
+                                    Navbar.chip (
+                                        "Compiles to",
+                                        Store.target.Signal
+                                        |> Signal.map (fun target ->
+                                            target.Name
+                                        ),
+                                        targetPopover.Id,
+                                        isRunnable =
+                                            (Store.target.Signal
+                                             |> Signal.map (fun target ->
+                                                 target.RunsInBrowser
+                                             )),
+                                        isOpen = targetMenuOpen,
+                                        onClick =
+                                            fun _ ->
+                                                targetMenuOpen.Set(
+                                                    not targetMenuOpen.Value
+                                                )
+                                    )
+
+                                    Html.show (
+                                        targetMenuOpen,
+                                        fun () ->
+                                            TargetMenu.scrim (fun _ ->
+                                                closeTargetMenu ()
+                                            )
+                                    )
+
+                                    Html.show (targetMenuOpen, targetMenu)
+                                ]
+                            )
+
+                            Navbar.link (
+                                "Report an issue",
+                                "https://github.com/fable-compiler/repl/issues"
+                            )
+
+                            Button.iconOnBrand (
+                                Icons.keyboard (),
+                                (fun _ -> shortcutsOpen.Set true),
+                                "Keyboard shortcuts"
+                            )
+
+                            Navbar.theme
+                                [ yield! Theme.all |> List.map themeOption ]
+                        ]
+                ]
+
+            Html.div
+                [
+                    attr.className c.app__body
+
+                    Sidebar.sidebar
+                        [
+                            Sidebar.sidebarRail (
+                                Layout.isSidebarOpen,
+                                [
+                                    yield!
+                                        Layout.all
+                                        |> List.map (fun panel ->
+                                            let isActive =
+                                                Signal.map2
+                                                    (fun isOpen current ->
+                                                        isOpen
+                                                        && current = panel
+                                                    )
+                                                    Layout.isSidebarOpen
+                                                    Layout.currentPanel
+
+                                            Sidebar.item (
+                                                panel.Title,
+                                                panel.Icon,
+                                                (fun _ -> Layout.select panel),
+                                                isActive = isActive
+                                            )
+                                        )
+
+                                    Sidebar.filler
+
+                                    Sidebar.collapse (
+                                        Layout.isSidebarOpen,
+                                        Layout.toggleSidebar
+                                    )
+                                ]
+                            )
+
+                            Html.show (
+                                Layout.isSidebarOpen,
+                                fun () ->
+                                    SidebarPanel.panel
+                                        [
+                                            SidebarPanel.header (
+                                                Layout.currentPanel
+                                                |> Signal.map (fun panel ->
+                                                    panel.Title
+                                                ),
+                                                Layout.closeSidebar,
+                                                actions = exampleActions
+                                            )
+
+                                            SidebarPanel.body
+                                                [
+                                                    Html.switch
+                                                        Layout.currentPanel
+                                                        (renderSidePanel load)
+                                                ]
+                                        ]
+                            )
+                        ]
+
+                    main
+                ]
+
+            Html.show (shortcutsOpen, shortcutsDialog)
+
+            Html.show (EditorMenu.isOpen, editorMenu)
+        ]
+
+// Captured, because CodeMirror binds Mod-Enter to inserting a blank line and would
+// otherwise do that as well when the shortcut is pressed inside the editor.
+window.addEventListener (
+    "keydown",
+    (fun event ->
+        let event = unbox<KeyboardEvent> event
+
+        let isMod =
+            if Platform.isMac then
+                event.metaKey
+            else
+                event.ctrlKey
+
+        let handle action =
+            event.preventDefault ()
+            event.stopPropagation ()
+            action ()
+
+        if event.key = "Escape" && shortcutsOpen.Peek() then
+            handle closeShortcuts
+        // Which keys carry a question mark is up to the layout.
+        elif isMod && not event.altKey && event.key = "?" then
+            handle (fun () ->
+                if shortcutsOpen.Peek() then
+                    closeShortcuts ()
+                else
+                    shortcutsOpen.Set true
+            )
+        elif isMod && not event.altKey && event.shiftKey then
+            match event.key with
+            | "s"
+            | "S" -> handle (fun () -> share ())
+            | _ -> ()
+        elif isMod && not event.altKey && not event.shiftKey then
+            match event.key with
+            | "Enter" ->
+                if not (Compiler.isBusy.Peek()) then
+                    handle (fun () -> run ())
+            | "b"
+            | "B" -> handle Layout.toggleSidebar
+            | "k"
+            | "K" -> handle (fun () -> Layout.select ExamplesPanel)
+            | "j"
+            | "J" -> handle selectConsole
+            | _ -> ()
+    ),
+    true
+)
+
+window.addEventListener (
+    "message",
+    fun event ->
+        let data: obj = event?data
+
+        if
+            not (isNullOrUndefined data)
+            && unbox<string> data?source = "fable-repl-preview"
+        then
+            let level =
+                match unbox<string> data?level with
+                | "warn" -> LogLevel.Warning
+                | "error" -> LogLevel.Error
+                | _ -> LogLevel.Info
+
+            Preview.append level (unbox<string> data?text)
+)
+
+// A successful compile for a browser target becomes the page the preview runs.
+Signal.autorun (fun () ->
+    let code = Compiler.generated.Value
+
+    if code <> "" && Store.target.Value.RunsInBrowser then
+        Preview.show code html.Value css.Value
+)
+
+// A target change leaves the last output in the wrong language, so it is compiled again.
+Signal.autorun (fun () ->
+    Store.target.Signal.Value |> ignore
+
+    Compiler.clear ()
+    Preview.reset ()
+    Compiler.compile (code.Peek())
+)
+
+
+Theme.start ()
+
+/// A compile is dropped while the compiler is still starting, so the code the page opened
+/// with waits here for it. Only the first time: every switch compiles on its own.
+let mutable private hasRun = false
+
+Signal.autorun (fun () ->
+    if Compiler.currentStatus.Value.IsReady && not hasRun then
+        hasRun <- true
+        Compiler.compile (code.Peek())
+)
+
+Compiler.start (
+    sharedPreset
+    |> Option.orElse (REPL.Examples.first.Preset |> Option.map _.Name)
+    |> Option.orElse (Some REPL.Presets.opening.Name)
+)
+
+Compiler.watch code 400
+
+Html.mount "root" view |> ignore

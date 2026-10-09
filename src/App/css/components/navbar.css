@@ -1,0 +1,213 @@
+/* Block: header */
+.navbar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+    padding: 9px var(--space-5);
+    background: var(--brand);
+    color: #fff;
+    min-width: 0;
+    /* own stacking context, and NO overflow - popovers must escape */
+    position: relative;
+    z-index: var(--z-header);
+}
+
+.navbar__brand {
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+}
+
+.navbar__wordmark {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #fff;
+    white-space: nowrap;
+}
+
+.navbar__product {
+    font-size: var(--text-lg);
+    font-weight: 500;
+    color: #fff;
+}
+
+.navbar__version {
+    align-self: center;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: #fff;
+    background: var(--brand-deep);
+    border-radius: var(--radius-sm);
+    padding: var(--space-0) var(--space-2);
+    white-space: nowrap;
+}
+
+/* The compiler takes a while to arrive, and nothing can be run until it has. */
+.navbar__version--loading {
+    animation: navbar-version-pulse 1.4s ease-in-out infinite;
+}
+
+.navbar__version--loading::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: var(--space-1);
+    vertical-align: baseline;
+    border-radius: 50%;
+    background: currentcolor;
+}
+
+.navbar__version--failed {
+    background: var(--danger);
+}
+
+@keyframes navbar-version-pulse {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navbar__version--loading,
+    .navbar__chip--loading .navbar__chip-value {
+        animation: none;
+    }
+}
+
+.navbar__start {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    justify-content: start;
+    width: 50%;
+}
+
+.navbar__tail {
+    justify-content: flex-end;
+    display: flex;
+    color: #fff;
+    width: 50%;
+    gap: var(--space-3);
+}
+
+.navbar__link {
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: var(--toolbar-height);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-md);
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.navbar__theme {
+    flex: none;
+    display: flex;
+    gap: 2px;
+    height: 32px;
+    padding: 2px;
+    border: var(--border-width) solid var(--rule-on-brand);
+    border-radius: var(--radius-md);
+}
+
+.navbar__theme-option {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 100%;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+
+    &:active {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    &:hover {
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+    }
+}
+
+.navbar__theme-option--active {
+    background: #fff;
+    color: var(--brand-deep);
+}
+
+.navbar__target-anchor {
+    flex: none;
+    position: relative;
+}
+
+/* Opens one of the navbar menus. */
+.navbar__chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--toolbar-height);
+    padding: 0 11px;
+    border: var(--border-width) solid var(--rule-on-brand);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.navbar__chip:hover,
+.navbar__chip--open {
+    /* Only the open chip clears the scrim, so clicking the other one dismisses this menu
+       instead of opening a second alongside it. */
+    z-index: calc(var(--z-popover-scrim) + 1);
+    background: var(--brand-deep);
+}
+
+/* The switch takes seconds and the value already reads as the set being loaded, so the chip
+   says so where the click happened rather than only in the corner badge. */
+.navbar__chip--loading .navbar__chip-value {
+    animation: navbar-version-pulse 1.1s var(--ease) infinite;
+}
+
+.navbar__chip--loading {
+    cursor: progress;
+}
+
+.navbar__chip:active {
+    background: var(--brand-deep);
+    filter: brightness(0.92);
+}
+
+.navbar__chip-label {
+    color: #fff;
+}
+
+.navbar__chip-value {
+    font-weight: 600;
+}
+
+/* White ring keeps the status colour legible on the brand blue. */
+.navbar__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--warning);
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.navbar__dot--runnable {
+    background: var(--success);
+}

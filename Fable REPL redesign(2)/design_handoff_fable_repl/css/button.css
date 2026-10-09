@@ -1,0 +1,100 @@
+/* Block: button */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  flex: none;
+  height: var(--control-height);
+  padding: 0 var(--space-5);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease), filter var(--duration-fast) var(--ease);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.button--primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.button--primary:hover {
+  filter: brightness(1.08);
+}
+
+.button--secondary {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.button--secondary:hover {
+  background: var(--surface-2);
+}
+
+.button--ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.button--ghost:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* Sits on the brand bar: relative to the bar, not to theme surfaces. */
+.button--on-brand {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.button--on-brand:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.button--on-brand:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.button--on-brand-primary {
+  background: #fff;
+  color: var(--brand-deep);
+  font-weight: 600;
+}
+
+.button--on-brand-primary:hover {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.button--icon {
+  width: var(--control-height);
+  padding: 0;
+}
+
+.button--small {
+  height: 24px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.button__shortcut {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  opacity: 0.6;
+}

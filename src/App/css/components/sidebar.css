@@ -1,0 +1,59 @@
+/* Block: sidebar - card when collapsed; left half of a joined card when a panel is open. */
+.sidebar {
+    display: flex;
+}
+
+.sidebar__rail {
+    flex: none;
+    width: var(--rail-width);
+    padding: var(--space-3) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    background: var(--surface);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-panel);
+}
+
+.sidebar--panel-open {
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+
+.sidebar__item {
+    --icon-size: 18px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink-3);
+    cursor: pointer;
+    transition:
+        background var(--duration-fast) var(--ease),
+        color var(--duration-fast) var(--ease);
+}
+
+.sidebar__item:hover {
+    background: var(--tint-accent-strong);
+    color: var(--accent);
+}
+
+.sidebar__item:active {
+    background: var(--tint-accent-strong);
+    filter: brightness(0.94);
+}
+
+/* Single active-indicator device across the app: tinted tile + accent glyph. */
+.sidebar__item--active {
+    background: var(--surface-2);
+    color: var(--accent);
+}
+
+.sidebar__filler {
+    flex: 1;
+}

@@ -1,0 +1,106 @@
+.sidebar-panel {
+    flex: none;
+    width: var(--side-panel-width);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--surface);
+    border: var(--border-width) solid var(--line);
+    border-left: 0;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    box-shadow: var(--shadow-panel);
+}
+
+.sidebar-panel__header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-0);
+    height: var(--panel-header-height);
+    padding: 0 var(--space-5);
+    border-bottom: var(--border-width) solid var(--line);
+}
+
+.sidebar-panel__title {
+    flex: 1;
+    min-width: 0;
+    padding-right: var(--space-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+
+.sidebar-panel__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-3);
+    cursor: pointer;
+}
+
+.sidebar-panel__close:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+}
+
+.sidebar-panel__close:active {
+    background: var(--line);
+}
+
+.sidebar-panel__body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.sidebar-panel__actions {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-0);
+}
+
+.sidebar-panel__action {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-3);
+    cursor: pointer;
+}
+
+.sidebar-panel__action:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+}
+
+.sidebar-panel__action:active {
+    background: var(--line);
+}
+
+.sidebar-panel__action:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.sidebar-panel__action:disabled:hover {
+    background: transparent;
+    color: var(--ink-3);
+}

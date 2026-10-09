@@ -1,0 +1,146 @@
+/* Block: dialog */
+.dialog__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-dialog);
+    display: grid;
+    place-items: center;
+    padding: var(--space-7);
+    background: var(--scrim);
+}
+
+.dialog {
+    width: 520px;
+    max-width: 100%;
+    overflow: hidden;
+    background: var(--surface);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-dialog);
+}
+
+.dialog--wide {
+    width: 620px;
+}
+
+.dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding: 15px var(--space-6);
+    border-bottom: var(--border-width) solid var(--line);
+}
+
+.dialog__title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+}
+
+.dialog__close {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink-2);
+    font-size: var(--text-lg);
+    cursor: pointer;
+}
+
+.dialog__close:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+}
+
+.dialog__close:active {
+    background: var(--line);
+}
+
+.dialog__body {
+    padding: var(--space-6);
+    display: grid;
+    gap: var(--space-5);
+}
+
+.dialog__share-url {
+    flex: 1;
+    min-width: 0;
+    padding: var(--space-4) var(--space-5);
+    background: var(--surface-2);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-md);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dialog__shortcut-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--space-6);
+    padding: var(--space-5) var(--space-6);
+}
+
+.dialog__shortcut-group {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+}
+
+.dialog__shortcut-title {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.dialog__shortcut-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding: var(--space-1) 0;
+    border-bottom: var(--border-width) solid var(--line);
+}
+
+.dialog__shortcut-what {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--text-sm);
+    color: var(--ink);
+}
+
+.dialog__keys {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    /* Fixed, so a cap drawn as an icon is the same size as one spelled out. */
+    height: 20px;
+    padding: 0 var(--space-2);
+    background: var(--surface-2);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+
+.dialog__keys .icon {
+    width: 13px;
+    height: 13px;
+}
+
+.dialog__footnote {
+    padding: 11px var(--space-6);
+    border-top: var(--border-width) solid var(--line);
+    background: var(--surface-2);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+}

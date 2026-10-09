@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <!-- Built by nothing but the check: the REPL compiles these from source at runtime. -->
+        <DefineConstants>$(DefineConstants);FABLE_COMPILER;FABLE_COMPILER_5;FABLE_COMPILER_JAVASCRIPT</DefineConstants>
+        <LangVersion>preview</LangVersion>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- Globbed so a new sample cannot be left unchecked. Each one is an independent
+             module, so the order the glob happens to give them does not matter. -->
+        <Compile Include="../Core/*.fs" />
+        <Compile Include="*.fs" />
+    </ItemGroup>
+    <ItemGroup>
+        <!-- The packages come from the library set itself, so the examples are checked
+             against exactly what the REPL serves. -->
+        <ProjectReference Include="../../Repl.Lib/Ripple/Repl.Lib.Ripple.fsproj" />
+        <PackageReference Update="FSharp.Core" Version="10.1.402" />
+    </ItemGroup>
+</Project>
