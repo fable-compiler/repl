@@ -174,9 +174,15 @@ export class AsyncBuilder {
         return computation;
     }
     TryFinally(computation, compensation) {
-        return protectedCont((ctx) => {
-            computation({
+        // The cancellation check in protectedCont must see the cleanup continuations
+        return (ctx) => {
+            let settled = false;
+            protectedCont(computation)({
                 onSuccess: (x) => {
+                    if (settled) {
+                        return;
+                    }
+                    settled = true;
                     try {
                         compensation();
                     }
@@ -187,6 +193,10 @@ export class AsyncBuilder {
                     ctx.onSuccess(x);
                 },
                 onError: (x) => {
+                    if (settled) {
+                        throw x;
+                    }
+                    settled = true;
                     try {
                         compensation();
                     }
@@ -197,6 +207,10 @@ export class AsyncBuilder {
                     ctx.onError(x);
                 },
                 onCancel: (x) => {
+                    if (settled) {
+                        return;
+                    }
+                    settled = true;
                     // decision: cancellation remains terminal when compensation throws, matching .NET Async.TryFinally
                     try {
                         compensation();
@@ -207,7 +221,7 @@ export class AsyncBuilder {
                 cancelToken: ctx.cancelToken,
                 trampoline: ctx.trampoline,
             });
-        });
+        };
     }
     TryWith(computation, catchHandler) {
         return protectedCont((ctx) => {
@@ -232,7 +246,8 @@ export class AsyncBuilder {
         });
     }
     Using(resource, binder) {
-        return this.TryFinally(binder(resource), () => resource.Dispose());
+        // Without Delay the binder runs before TryFinally installs Dispose
+        return this.TryFinally(this.Delay(() => binder(resource)), () => resource.Dispose());
     }
     While(guard, computation) {
         if (guard()) {

@@ -96,6 +96,10 @@ export function postAndAsyncReply($this, buildMessage) {
     }
     const reply = {
         reply: (res) => {
+            // .NET AsyncReplyChannel.Reply ignores a second reply
+            if (replied) {
+                return;
+            }
             result = res;
             replied = true;
             checkCompletion();

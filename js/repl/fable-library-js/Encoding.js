@@ -90,6 +90,27 @@ function utf8_decode(bytes) {
     }
     return chars.join("");
 }
+function toUint8Array(bytes, index, count) {
+    if (ArrayBuffer.isView(bytes)) {
+        const buffer = new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        if (index != null && count != null) {
+            return buffer.subarray(index, index + count);
+        }
+        else if (index != null) {
+            return buffer.subarray(index);
+        }
+        return buffer;
+    }
+    else {
+        if (index != null && count != null) {
+            return Uint8Array.from(Array.prototype.slice.call(bytes, index, index + count));
+        }
+        else if (index != null) {
+            return Uint8Array.from(Array.prototype.slice.call(bytes, index));
+        }
+        return Uint8Array.from(bytes);
+    }
+}
 class UTF16LE {
     getBytes(str, index, count) {
         str = Array.isArray(str) ? str.join("") : str;
@@ -111,14 +132,7 @@ class UTF16LE {
         }
     }
     getString(bytes, index, count) {
-        const array = ArrayBuffer.isView(bytes) ? bytes : Uint8Array.from(bytes);
-        let buffer = new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
-        if (index != null && count != null) {
-            buffer = buffer.subarray(index, index + count);
-        }
-        else if (index != null) {
-            buffer = buffer.subarray(index);
-        }
+        const buffer = toUint8Array(bytes, index, count);
         // Allow to compile for Browser environment without @types/node being installed
         // See https://github.com/fable-compiler/Fable/issues/4368
         const g = globalThis;
@@ -157,14 +171,7 @@ class UTF8 {
         }
     }
     getString(bytes, index, count) {
-        const array = ArrayBuffer.isView(bytes) ? bytes : Uint8Array.from(bytes);
-        let buffer = new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
-        if (index != null && count != null) {
-            buffer = buffer.subarray(index, index + count);
-        }
-        else if (index != null) {
-            buffer = buffer.subarray(index);
-        }
+        const buffer = toUint8Array(bytes, index, count);
         // Allow to compile for Browser environment without @types/node being installed
         // See https://github.com/fable-compiler/Fable/issues/4368
         const g = globalThis;

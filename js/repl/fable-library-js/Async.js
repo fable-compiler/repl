@@ -2,7 +2,7 @@ import { OperationCanceledException, Trampoline } from "./AsyncBuilder.js";
 import { CancellationToken } from "./AsyncBuilder.js";
 import { protectedCont, protectedBind, protectedReturn } from "./AsyncBuilder.js";
 import { Choice_makeChoice1Of2, Choice_makeChoice2Of2 } from "./Choice.js";
-import { TimeoutException_$ctor } from "./System.js";
+import { InvalidOperationException_$ctor_Z721C83C5, TimeoutException_$ctor } from "./System.js";
 import { Exception } from "./Util.js";
 function emptyContinuation(_x) {
     // NOP
@@ -107,8 +107,49 @@ export function catchAsync(work) {
         });
     });
 }
+export function tryCancelled(computation, compensation) {
+    return (ctx) => {
+        // invariant: install the handler without adding a cancellation checkpoint, including for nested handlers
+        computation({
+            ...ctx,
+            onCancel: (error) => {
+                // decision: preserve the original cancellation even when compensation throws, matching .NET
+                try {
+                    compensation(error);
+                }
+                catch { /* Cancellation takes precedence. */ }
+                if (ctx.trampoline.incrementAndCheck()) {
+                    ctx.trampoline.hijack(() => ctx.onCancel(error));
+                }
+                else {
+                    ctx.onCancel(error);
+                }
+            },
+        });
+    };
+}
 export function fromContinuations(f) {
-    return protectedCont((ctx) => f([ctx.onSuccess, ctx.onError, ctx.onCancel]));
+    return (ctx) => {
+        let settled = false;
+        const claim = () => {
+            if (settled) {
+                throw InvalidOperationException_$ctor_Z721C83C5("A continuation was invoked more than once");
+            }
+            settled = true;
+        };
+        const success = (x) => { claim(); ctx.onSuccess(x); };
+        const error = (x) => { claim(); ctx.onError(x); };
+        const cancelled = (x) => { claim(); ctx.onCancel(x); };
+        protectedCont(() => f([success, error, cancelled]))({
+            onSuccess: success,
+            onError: (x) => { if (settled) {
+                throw x;
+            } error(x); },
+            onCancel: cancelled,
+            cancelToken: ctx.cancelToken,
+            trampoline: ctx.trampoline,
+        });
+    };
 }
 export function ignore(computation) {
     return protectedBind(computation, (_x) => protectedReturn(void 0));
