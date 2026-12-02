@@ -1,4 +1,4 @@
-name: Lint PR
+name: 'Lint PR title'
 
 on:
   pull_request_target:
@@ -6,11 +6,14 @@ on:
       - opened
       - reopened
       - edited
+      # - synchronize (if you use required Actions)
+
+# Learn more at https://github.com/amannn/action-semantic-pull-request
 
 jobs:
   main:
     name: Validate PR title
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       pull-requests: read
     steps:

@@ -1,0 +1,80 @@
+# Run this workflow when the "test" workflow completes successfully on the main branch.
+on:
+  workflow_run:
+    workflows: ["test"]
+    types:
+      - completed
+    branches:
+      - main
+  # Publishes the current main without a release.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+name: EasyBuild ShipIt
+
+# Learn more at https://github.com/easybuild-org/EasyBuild.ShipIt#github-actions-auto-release
+
+jobs:
+  # Generate a Pull Request to prepare a release
+  shipit-pr:
+    name: ShipIt - Pull Request
+    runs-on: ubuntu-latest
+    # Only run on the upstream repository.
+    # 'completed' fires whatever the conclusion is, so a failed test run has to be filtered out.
+    if: >-
+      !github.event.repository.fork
+      && github.event_name == 'workflow_run'
+      && github.event.workflow_run.conclusion == 'success'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          # ShipIt reads every commit since `last_commit_released` in CHANGELOG.md.
+          fetch-depth: 0
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: ShipIt (Pull Request)
+        run: |
+          dotnet tool restore
+          dotnet shipit --skip-invalid-commit --skip-merge-commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Publish the site when the release PR is merged (or if you create a 'chore: release ...' commit directly on main).
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    # Only run on the upstream repository, when a commit starting with `chore: release ` is pushed.
+    if: >-
+      !github.event.repository.fork
+      && (
+        github.event_name == 'workflow_dispatch'
+        || (
+          github.event.workflow_run.conclusion == 'success'
+          && startsWith(github.event.workflow_run.head_commit.message, 'chore: release ')
+        )
+      )
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build
+        run: ./build.sh build
+      - name: Deploy
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./src/App/dist

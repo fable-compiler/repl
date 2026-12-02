@@ -30,7 +30,7 @@ Releases are prepared by [EasyBuild.ShipIt](https://github.com/easybuild-org/Eas
 1. Every push to `main` opens or updates a `chore: release <version>` pull request. It adds the new version to `CHANGELOG.md` and writes it to `src/App/Version.fs`.
 2. Merging that pull request publishes the site to GitHub Pages.
 
-To publish the current `main` without a release, run the [Release](https://github.com/fable-compiler/repl/actions/workflows/release.yml) workflow manually.
+To publish the current `main` without a release, run the [EasyBuild ShipIt](https://github.com/fable-compiler/repl/actions/workflows/easybuild-shipit.yml) workflow manually.
 
 To update the Fable compiler, run the [Update Fable NPM packages](https://github.com/fable-compiler/repl/actions/workflows/update_fable_packages.yml) workflow manually. It updates `@fable-org/fable-standalone`, `@fable-org/fable-metadata` and the `fable` .NET tool, checks that the REPL still builds, and commits a `fix:` to `main`.
 
