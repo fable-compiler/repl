@@ -1,0 +1,17 @@
+.editor__file-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--ink-3);
+}
+
+.editor__file-dot--fs {
+    background: var(--accent);
+}
+.editor__file-dot--html {
+    background: var(--warning);
+}
+.editor__file-dot--css {
+    background: var(--syntax-number);
+}

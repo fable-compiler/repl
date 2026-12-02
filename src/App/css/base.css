@@ -1,0 +1,103 @@
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+@import "./tokens.css";
+
+@import "./components/button.css";
+@import "./components/code.css";
+@import "./components/code-editor.css";
+@import "./components/context-menu.css";
+@import "./components/dialog.css";
+@import "./components/editor.css";
+@import "./components/icon.css";
+@import "./components/navbar.css";
+@import "./components/panel.css";
+@import "./components/sidebar.css";
+@import "./components/sidebar-panel.css";
+@import "./components/target-menu.css";
+@import "./components/target-list.css";
+@import "./components/option-row.css";
+@import "./components/target-option.css";
+@import "./components/preset-option.css";
+
+@import "./views/about.css";
+@import "./views/libraries.css";
+@import "./views/compilation.css";
+@import "./views/examples.css";
+@import "./views/settings.css";
+
+@import "./elements/console.css";
+@import "./elements/editor.css";
+@import "./elements/output.css";
+@import "./elements/problems.css";
+
+@import "./app.css";
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
+    -webkit-font-smoothing: antialiased;
+    text-wrap: pretty;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    transition:
+        transform var(--duration-fast) var(--ease),
+        filter var(--duration-fast) var(--ease);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.985);
+    filter: brightness(0.92);
+}
+
+[data-theme="dark"] button:active:not(:disabled) {
+    filter: brightness(1.12);
+}
+
+:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* --accent is a blue on a blue bar; only white reads there. */
+.navbar :focus-visible {
+    outline-color: var(--focus-ring-on-brand);
+}
+
+/* Must follow the rule above, which has the same specificity. */
+.navbar .target-menu :focus-visible {
+    outline-color: var(--focus-ring);
+}
+
+code,
+kbd,
+pre {
+    font-family: var(--font-mono);
+}

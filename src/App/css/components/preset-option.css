@@ -1,0 +1,23 @@
+.preset-option {
+    display: grid;
+    gap: var(--space-0);
+    padding: var(--space-3) 9px;
+    text-align: left;
+}
+
+.preset-option__name {
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
+    color: var(--ink);
+}
+
+.preset-option--active .preset-option__name {
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.preset-option__note {
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--ink-2);
+}

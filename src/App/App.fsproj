@@ -1,31 +1,93 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
-  </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="..\Standalone\Interfaces.fs" />
-    <Compile Include="..\Standalone\Worker\Shared.fs" />
-    <Compile Include="Libs\Monaco.fs" />
-    <Compile Include="Libs/ReactDeviceDetect.fs" />
-    <Compile Include="Translations.fs" />
-    <Compile Include="Prelude.fs" />
-    <Compile Include="Helpers.fs" />
-    <Compile Include="Editor.fs" />
-    <Compile Include="Generator.fs" />
-    <Compile Include="Mouse.fs" />
-    <Compile Include="Router.fs" />
-    <Compile Include="Toast.fs" />
-    <Compile Include="ReactEditor.fs" />
-    <Compile Include="Widgets/About.fs" />
-    <Compile Include="Widgets/General.fs" />
-    <Compile Include="Widgets/Options.fs" />
-    <Compile Include="Widgets/Samples.fs" />
-    <Compile Include="Widgets/Stats.fs" />
-    <Compile Include="Sidebar.fs" />
-    <Compile Include="ConsolePanel.fs" />
-    <Compile Include="Main.fs" />
-    <Compile Include="Loader.fs" />
-  </ItemGroup>
-  <Import Project="..\..\.paket\Paket.Restore.targets" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="Version.fs" />
+        <Compile Include="Prelude.fs" />
+        <Compile Include="CssClasses.fs" />
+        <Compile Include="Icons.fs" />
+        <Compile Include="State/Setting.fs" />
+        <Compile Include="I18n/Strings.fs" />
+        <Compile Include="I18n/English.fs" />
+        <Compile Include="I18n/French.fs" />
+        <Compile Include="I18n/Ukrainian.fs" />
+        <Compile Include="I18n/Russian.fs" />
+        <Compile Include="I18n/Kazakh.fs" />
+        <Compile Include="I18n/Language.fs" />
+        <Compile Include="Targets.fs" />
+        <Compile Include="Presets.fs" />
+        <Compile Include="Examples.fs" />
+        <Compile Include="..\Standalone\Interfaces.fs" />
+        <Compile Include="Worker/Protocol.fs" />
+        <Compile Include="Worker/Main.fs" />
+        <Compile Include="State/Theme.fs" />
+        <Compile Include="State/Settings.fs" />
+        <Compile Include="State/Layout.fs" />
+        <Compile Include="State/ExampleCategories.fs" />
+        <Compile Include="State/Compiler.fs" />
+        <Compile Include="State/Preview.fs" />
+        <Compile Include="Components/Button.fs" />
+        <Compile Include="Components/ContextMenu.fs" />
+        <Compile Include="CodeMirror/FSharpMode.fs" />
+        <Compile Include="CodeMirror/Keywords.fs" />
+        <Compile Include="CodeMirror/Interop.fs" />
+        <Compile Include="CodeMirror/Languages.fs" />
+        <Compile Include="CodeMirror/Tooltips.fs" />
+        <Compile Include="CodeMirror/Completion.fs" />
+        <Compile Include="CodeMirror/Decorations.fs" />
+        <Compile Include="CodeMirror/Navigation.fs" />
+        <Compile Include="Components/EditorMenu.fs" />
+        <Compile Include="Components/CodeEditor.fs" />
+        <Compile Include="Components/Panel.fs" />
+        <Compile Include="Components/TargetOption.fs" />
+        <Compile Include="Components/PresetOption.fs" />
+        <Compile Include="Components/Navbar.fs" />
+        <Compile Include="Components/TargetMenu.fs" />
+        <Compile Include="Components/Sidebar.fs" />
+        <Compile Include="Components/SidebarPanel.fs" />
+        <Compile Include="Components/Editor.fs" />
+        <Compile Include="Components/Output.fs" />
+        <Compile Include="Components/Console.fs" />
+        <Compile Include="Components/Problems.fs" />
+        <Compile Include="Components/Dialog.fs" />
+        <Compile Include="Components/Resizer.fs" />
+        <Compile Include="Views/Examples.fs" />
+        <Compile Include="Views/Settings.fs" />
+        <Compile Include="Views/Compilation.fs" />
+        <Compile Include="Views/Libraries.fs" />
+        <Compile Include="Views/About.fs" />
+        <Compile Include="Views/Shortcuts.fs" />
+        <Compile Include="ShareLink.fs" />
+        <Compile Include="State/Draft.fs" />
+        <Compile Include="State/Session.fs" />
+        <Compile Include="State/ProblemsFilter.fs" />
+        <Compile Include="State/PreviewBridge.fs" />
+        <Compile Include="Views/EditorPanel.fs" />
+        <Compile Include="Views/OutputPanel.fs" />
+        <Compile Include="Keyboard.fs" />
+        <Compile Include="Views/Header.fs" />
+        <Compile Include="Views/SidePanels.fs" />
+        <Compile Include="Views/Shell.fs" />
+        <Compile Include="Main.fs" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Fable.Ripple" Version="1.0.0-beta.8" />
+        <PackageReference Include="Fable.Ripple.Dom" Version="1.0.0-beta.10" />
+        <PackageReference Include="Fable.Ripple.Plugin" Version="1.0.0" />
+        <PackageReference Include="Glutinum.Codemirror" Version="0.4.0" />
+        <PackageReference Include="Glutinum.CodemirrorCommands" Version="0.2.0" />
+        <PackageReference Include="Glutinum.CodemirrorLanguage" Version="0.1.0" />
+        <PackageReference Include="Glutinum.CodemirrorState" Version="0.1.0" />
+        <PackageReference Include="Glutinum.CodemirrorView" Version="0.1.0" />
+        <PackageReference Include="Glutinum.CodemirrorLint" Version="0.1.0" />
+        <PackageReference Include="Glutinum.CodemirrorAutocomplete" Version="0.1.0" />
+        <PackageReference Include="Glutinum.LezerHighlight" Version="0.1.0" />
+        <PackageReference Include="Fable.Promise" Version="3.2.1" />
+        <PackageReference Include="Thoth.Json.Core" Version="0.10.0" />
+        <PackageReference Include="Thoth.Json.Core.Auto" Version="0.2.0" />
+        <PackageReference Include="Thoth.Json.JavaScript" Version="0.6.0" />
+        <PackageReference Update="FSharp.Core" Version="10.1.402" />
+    </ItemGroup>
 </Project>

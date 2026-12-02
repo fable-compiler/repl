@@ -3,39 +3,51 @@ name: Update Fable NPM packages
 on: workflow_dispatch
 
 jobs:
-  # Separate build job for JavaScript
   update-fable-packages:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
       with:
+        # A push made with GITHUB_TOKEN does not trigger the release workflow.
         token: ${{ secrets.PAT_TOKEN }}
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v1
+      uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '6.0.x'
+        global-json-file: global.json
 
     - name: Setup Node.js environment
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v4
       with:
-        node-version: 20
+        node-version: 22
 
-    - name: Install dependencies
-      run: dotnet tool restore
-
-    - name: Run release pipeline with auto-update option
+    # fable-standalone 4.x is only published under the beta tag, so `latest` would downgrade it.
+    - name: Update the Fable npm packages
       run: |
-        dotnet fsi build.fsx -p AutoUpdate
+        npx --yes npm-check-updates --upgrade --target greatest @fable-org/fable-standalone @fable-org/fable-metadata
+        npm install
 
-    # - name: "Set current date as env variable"
-    #   run: |
-    #     echo "builddate=$(date +'%Y-%m-%d_%H-%M-%S'')" >> $GITHUB_OUTPUT
-    #   id: version  # this is used on variable path
+    - name: Match the fable tool to the browser compiler
+      run: |
+        fable=$(node -p "require('@fable-org/fable-standalone/package.json').fableVersion")
+        dotnet tool update fable --local --version "$fable"
 
-    # - uses: EndBug/add-and-commit@v9
-    #   with:
-    #     author_name: Continuous Integration (AutoUpdate)
-    #     author_email: username@users.noreply.github.com
-    #     message: 'Auto update Fable npm packages ${{ steps.version.outputs.builddate }}'
+    - name: Build the project
+      run: ./build.sh build
+
+    - name: Commit and push
+      run: |
+        if git diff --quiet -- package.json package-lock.json .config/dotnet-tools.json; then
+          echo "The Fable packages are up to date"
+          exit 0
+        fi
+
+        standalone=$(node -p "require('@fable-org/fable-standalone/package.json').version")
+        metadata=$(node -p "require('@fable-org/fable-metadata/package.json').version")
+
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git add package.json package-lock.json .config/dotnet-tools.json
+        git commit -m "fix: update fable-standalone to $standalone and fable-metadata to $metadata"
+        git push

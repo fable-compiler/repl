@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+    </PropertyGroup>
+    <ItemGroup>
+        <Compile Include="Library.fs" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Feliz" Version="3.3.3" />
+        <PackageReference Include="Fable.Elmish" Version="5.0.2" />
+        <PackageReference Include="Fable.Elmish.React" Version="6.0.0-beta-5" />
+        <PackageReference Include="Feliz.UseElmish" Version="5.0.0" />
+        <PackageReference Include="Glutinum.Web" Version="1.0.0-beta.11" />
+        <PackageReference Include="Fable.Promise" Version="3.2.1" />
+        <PackageReference Include="Thoth.Json.Core" Version="0.10.0" />
+        <PackageReference Include="Thoth.Json.JavaScript" Version="0.6.0" />
+        <PackageReference Update="FSharp.Core" Version="10.1.402" />
+    </ItemGroup>
+</Project>

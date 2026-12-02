@@ -1,0 +1,53 @@
+.editor {
+    flex: 1;
+    min-height: 0;
+}
+
+.editor__file-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+}
+
+.editor__surface {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.editor__tooltip-signature {
+    max-width: 560px;
+    padding: 9px 11px;
+    border-bottom: var(--border-width) solid var(--line);
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    line-height: 1.6;
+    color: var(--ink);
+}
+
+.editor__tooltip-doc {
+    padding: 9px 11px;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--ink-2);
+}
+
+.editor__tooltip-constraint {
+    padding: 0 11px 9px;
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    line-height: 1.55;
+    color: var(--ink-3);
+}
+
+.editor__file {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.editor__file--hidden {
+    display: none;
+}

@@ -1,0 +1,55 @@
+.target-menu__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-popover-scrim);
+}
+
+.target-menu {
+    position: absolute;
+    top: calc(var(--toolbar-height) + var(--space-2));
+    right: 0;
+    /* The anchor is the leftmost tail item; a fixed width overflows a narrow viewport. */
+    width: min(344px, calc(100vw - 2 * var(--space-5)));
+    z-index: var(--z-popover);
+    overflow: hidden;
+    background: var(--surface);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
+    color: var(--ink);
+}
+
+.target-menu__heading {
+    padding: 9px var(--space-5);
+    border-bottom: var(--border-width) solid var(--line);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--ink-2);
+}
+
+/* space-1 would put a focused row's ring flush against the popover's border. */
+.target-menu__list {
+    padding: var(--space-2);
+}
+
+.target-menu__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-4) var(--space-5);
+    border: 0;
+    border-top: var(--border-width) solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.target-menu__footer:hover {
+    background: var(--line);
+}

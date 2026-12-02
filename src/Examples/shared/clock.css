@@ -1,0 +1,26 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    font-family: system-ui, sans-serif;
+    background: #11131a;
+    color: #f6f7fb;
+}
+
+.clock {
+    text-align: center;
+}
+
+.clock__time {
+    display: block;
+    font-size: 4rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.clock__date {
+    margin: 0.5rem 0 0;
+    color: #8d94a8;
+}
