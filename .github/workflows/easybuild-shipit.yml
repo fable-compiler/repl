@@ -1,4 +1,6 @@
 # Run this workflow when the "test" workflow completes successfully on the main branch.
+#
+# Please adapt the "test" workflow name and the branch filter to your needs.
 on:
   workflow_run:
     workflows: ["test"]
@@ -6,8 +8,6 @@ on:
       - completed
     branches:
       - main
-  # Publishes the current main without a release.
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -26,14 +26,13 @@ jobs:
     # 'completed' fires whatever the conclusion is, so a failed test run has to be filtered out.
     if: >-
       !github.event.repository.fork
-      && github.event_name == 'workflow_run'
       && github.event.workflow_run.conclusion == 'success'
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-          # ShipIt reads every commit since `last_commit_released` in CHANGELOG.md.
-          fetch-depth: 0
+          # We need to fetch more than the last commit to be able to generate the changelog based on the commit history.
+          # Adapt this value based on your needs.
+          fetch-depth: 50
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
@@ -41,28 +40,21 @@ jobs:
       - name: ShipIt (Pull Request)
         run: |
           dotnet tool restore
-          dotnet shipit --skip-invalid-commit --skip-merge-commit
+          dotnet shipit
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # Publish the site when the release PR is merged (or if you create a 'chore: release ...' commit directly on main).
+  # Release your packages when the PR is merged (or if you create a 'chore: release ...' commit directly on main).
   release:
     name: Release
     runs-on: ubuntu-latest
     # Only run on the upstream repository, when a commit starting with `chore: release ` is pushed.
     if: >-
       !github.event.repository.fork
-      && (
-        github.event_name == 'workflow_dispatch'
-        || (
-          github.event.workflow_run.conclusion == 'success'
-          && startsWith(github.event.workflow_run.head_commit.message, 'chore: release ')
-        )
-      )
+      && github.event.workflow_run.conclusion == 'success'
+      && startsWith(github.event.workflow_run.head_commit.message, 'chore: release ')
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
