@@ -13,8 +13,6 @@ module ExampleCategories =
                 "-"
         )
 
-    /// The category holding the example that loads first, so the panel opens on something
-    /// rather than on a list of closed headers.
     let private holdsFirstExample (category: REPL.Examples.Category) =
         category.Items
         |> List.exists (fun example ->

@@ -3,6 +3,7 @@ module REPL.Views.Shortcuts
 open Fable.Ripple.Dom
 open REPL.Components.Button
 open REPL.Components.Dialog
+open REPL.I18n
 
 type Shortcuts =
 
@@ -18,27 +19,31 @@ type Shortcuts =
                     )
             ]
 
-    /// The keycaps above are already drawn for the platform in use, so the note names the other.
     static member footnote() =
         Dialog.footnote (
             if Platform.isMac then
-                "Windows and Linux: use Ctrl in place of \u2318."
+                Language.t.FootnoteMac
             else
-                "Mac: use \u2318 in place of Ctrl."
+                Language.t.FootnoteOther
         )
 
     static member view() =
         Dialog.shortcutGrid
             [
                 Shortcuts.group (
-                    "Run & share",
+                    Language.t.RunAndShare,
                     [
-                        "Compile and run",
+                        Language.t.CompileAndRun,
                         [
                             Mod
                             Enter
                         ]
-                        "Share link",
+                        Language.t.SaveAndRun,
+                        [
+                            Mod
+                            Named "S"
+                        ]
+                        Language.t.ShareLink,
                         [
                             Mod
                             Shift
@@ -48,24 +53,24 @@ type Shortcuts =
                 )
 
                 Shortcuts.group (
-                    "Panels",
+                    Language.t.Panels,
                     [
-                        "Toggle sidebar",
+                        Language.t.ToggleSidebar,
                         [
                             Mod
                             Named "B"
                         ]
-                        "Examples",
+                        Language.t.Examples,
                         [
                             Mod
                             Named "K"
                         ]
-                        "Console",
+                        Language.t.Console,
                         [
                             Mod
                             Named "J"
                         ]
-                        "Shortcuts",
+                        Language.t.Shortcuts,
                         [
                             Mod
                             Named "?"
@@ -74,22 +79,22 @@ type Shortcuts =
                 )
 
                 Shortcuts.group (
-                    "Editor",
+                    Language.t.Editor,
                     [
-                        "Completion list",
+                        Language.t.CompletionList,
                         [
                             Named "Ctrl"
                             Named "Space"
                         ]
-                        "Rename symbol", [ Named "F2" ]
-                        "Go to definition", [ Named "F12" ]
-                        "Find",
+                        Language.t.RenameSymbol, [ Named "F2" ]
+                        Language.t.GoToDefinition, [ Named "F12" ]
+                        Language.t.Find,
                         [
                             Mod
                             Named "F"
                         ]
-                        "Indent selection", [ Tab ]
-                        "Toggle comment",
+                        Language.t.IndentSelection, [ Tab ]
+                        Language.t.ToggleComment,
                         [
                             Mod
                             Named "/"

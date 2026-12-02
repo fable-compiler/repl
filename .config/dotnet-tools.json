@@ -2,20 +2,6 @@
   "version": 1,
   "isRoot": true,
   "tools": {
-    "fake-cli": {
-      "version": "5.20.4",
-      "commands": [
-        "fake"
-      ],
-      "rollForward": false
-    },
-    "paket": {
-      "version": "7.2.1",
-      "commands": [
-        "paket"
-      ],
-      "rollForward": false
-    },
     "fable": {
       "version": "5.21.0",
       "commands": [
@@ -38,7 +24,7 @@
       "rollForward": false
     },
     "easybuild.shipit": {
-      "version": "3.2.0",
+      "version": "3.3.0",
       "commands": [
         "shipit"
       ],

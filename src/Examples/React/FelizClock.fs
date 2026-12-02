@@ -5,19 +5,22 @@ open Fable.Core
 open Feliz
 open Browser.Dom
 
-// React.memo is how a component is declared without the Feliz compiler plugin, which the
-// browser cannot load. [<ReactComponent>] is the same thing with the plugin, and
-// React.memoRender is what hands it to the root.
+type Effects =
+    abstract useEffect: setup: Func<Action> * dependencies: obj array -> unit
+
+// Feliz's useEffect overloads that return a cleanup do not compile in the REPL, so React's is bound directly.
+[<ImportAll("react")>]
+let react: Effects = jsNative
+
 let clock =
     React.memo (fun (_: unit) ->
         let now, setNow = React.useState DateTime.Now
 
-        // The useEffect overloads that return a cleanup need the Feliz compiler plugin,
-        // which the browser cannot load, so this interval is never cleared. The Elmish clock
-        // shows the same timer with its lifetime handled.
-        React.useEffect (
+        // The Action the effect returns is its cleanup: React calls it when the clock unmounts.
+        react.useEffect (
             (fun () ->
-                JS.setInterval (fun () -> setNow DateTime.Now) 1000 |> ignore
+                let id = JS.setInterval (fun () -> setNow DateTime.Now) 1000
+                Action(fun () -> JS.clearInterval id)
             ),
             [||]
         )

@@ -99,13 +99,39 @@ type Navbar =
                 icon
             ]
 
-    static member link(text: string, href: string) =
+    static member themeToggle(icon: DomItem, label: string, onClick) =
+        Html.button
+            [
+                attr.classes
+                    [
+                        c.button
+                        c.``button--icon``
+                        c.``button--on-brand``
+                        c.``navbar__theme-toggle``
+                    ]
+                attr.title label
+                attr.aria ("label", label)
+
+                on.click (fun _ -> onClick ())
+
+                icon
+            ]
+
+    static member link(text: string, href: string, icon: DomItem) =
         Html.a
             [
                 attr.className c.navbar__link
                 attr.href href
+                attr.title text
+                attr.aria ("label", text)
 
-                Html.text text
+                icon
+
+                Html.span
+                    [
+                        attr.className c.``navbar__link-text``
+                        Html.text text
+                    ]
             ]
 
     static member targetAnchor(id: string, children: DomItem list) =
@@ -134,6 +160,7 @@ type Navbar =
         Html.button
             [
                 attr.className c.navbar__chip
+                attr.title label
                 attr.toggleClass (c.``navbar__chip--open``, isOpen)
                 attr.toggleClass (c.``navbar__chip--loading``, isLoading)
                 attr.aria ("haspopup", "menu")

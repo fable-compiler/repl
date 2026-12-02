@@ -1,6 +1,7 @@
 module REPL.Views.Compilation
 
 open Fable.Ripple.Dom
+open REPL.I18n
 
 type Phase =
     {
@@ -37,7 +38,7 @@ type Compilation =
                 Html.span
                     [
                         attr.className c.compilation__value
-                        Html.text $"%i{phase.Milliseconds} ms"
+                        Html.text (Language.t.Milliseconds phase.Milliseconds)
                     ]
             ]
 
@@ -51,7 +52,7 @@ type Compilation =
     static member view(phases: Phase list) =
         let total =
             {
-                Label = "Total"
+                Label = Language.t.Total
                 Milliseconds =
                     phases |> List.sumBy (fun phase -> phase.Milliseconds)
             }

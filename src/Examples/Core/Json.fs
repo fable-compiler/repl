@@ -41,7 +41,7 @@ match Decode.fromString book good with
 
 // The point of decoding rather than casting: a wrong shape is reported, not discovered later
 // as undefined. Thoth names the field and says what it found.
-let bad = """{ "title": "Missing a year", "year": "2018" }"""
+let bad = """{ "title": "Not yet written", "year": "soon" }"""
 
 match Decode.fromString book bad with
 | Ok value -> printfn "%A" value

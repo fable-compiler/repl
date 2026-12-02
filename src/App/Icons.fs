@@ -120,3 +120,8 @@ let info () =
 <circle cx="12" cy="12" r="8.4"/>
 <path d="M12 10.8v5.4M12 7.92v1.08"/>
 """
+
+let issue () =
+    svg
+        """<circle cx="12" cy="12" r="9"/>
+        <path d="M12 7.5v5.5M12 16.5h.01"/>"""

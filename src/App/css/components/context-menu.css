@@ -1,4 +1,3 @@
-/* Block: context-menu - the editor's own menu, in place of the browser's. */
 .context-menu__scrim {
     position: fixed;
     inset: 0;

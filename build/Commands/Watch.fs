@@ -7,7 +7,6 @@ open BlackFox.CommandLine
 open Spectre.Console.Cli
 open System.ComponentModel
 open EasyBuild.Tools.Fable
-open EasyBuild.Tools.FableCssModules
 open EasyBuild.Tools.Vite
 open EasyBuild.Tools.Npm
 open EasyBuild.Tools.Nodemon
@@ -34,13 +33,6 @@ type WatchCommand() =
 
             Vite.watch (workingDirectory = Workspace.src.App.``.``)
             |> Async.AwaitTask
-
-            // Nodemon.runAsync (
-            //     extensions = "module.css",
-            //     exec = "fcm",
-            //     workingDirectory = Workspace.src.App.``.``
-            // )
-            // |> Async.AwaitTask
 
             Nodemon.runAsync (
                 extensions = "css",

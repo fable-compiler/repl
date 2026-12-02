@@ -4,6 +4,7 @@ open Fable.Ripple
 open Fable.Ripple.Dom
 open REPL.Components.PresetOption
 open REPL.Presets
+open REPL.I18n
 
 type Libraries =
 
@@ -25,10 +26,7 @@ type Libraries =
                             $"https://www.nuget.org/packages/%s{name}/%s{version}"
                         attr.target "_blank"
                         attr.rel "noreferrer"
-                        attr.custom (
-                            "aria-label",
-                            $"%s{name} %s{version} on nuget.org, opens in a new tab"
-                        )
+                        attr.aria ("label", Language.t.PackageOnNuget name version)
                         Html.text version
                     ]
             ]
@@ -55,17 +53,16 @@ type Libraries =
                 Html.p
                     [
                         attr.className c.libraries__intro
-                        Html.text
-                            "One set is loaded at a time. Switching takes a few seconds, keeps your code, and checks it again."
+                        Html.text Language.t.LibrariesIntro
                     ]
 
-                Libraries.heading "Library sets"
+                Libraries.heading Language.t.LibrarySets
 
                 Html.div
                     [
                         attr.className c.libraries__sets
                         attr.role "group"
-                        attr.custom ("aria-label", "Library sets")
+                        attr.aria ("label", Language.t.LibrarySets)
 
                         Html.each (
                             presets |> Signal.map Array.ofList,
@@ -82,7 +79,7 @@ type Libraries =
                         )
                     ]
 
-                Libraries.heading "Packages"
+                Libraries.heading Language.t.Packages
 
                 Html.div
                     [
@@ -94,7 +91,7 @@ type Libraries =
                                 Html.p
                                     [
                                         attr.className c.libraries__empty
-                                        Html.text "Waiting for the compiler."
+                                        Html.text Language.t.WaitingForCompiler
                                     ]
                         )
 

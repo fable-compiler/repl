@@ -1,4 +1,3 @@
-/* Block: target-menu */
 .target-menu__scrim {
     position: fixed;
     inset: 0;
@@ -9,8 +8,7 @@
     position: absolute;
     top: calc(var(--toolbar-height) + var(--space-2));
     right: 0;
-    /* The preset anchor is the leftmost item in the tail, so a fixed width would hang off the
-     left edge of a narrow viewport, where the shell clips it. */
+    /* The anchor is the leftmost tail item; a fixed width overflows a narrow viewport. */
     width: min(344px, calc(100vw - 2 * var(--space-5)));
     z-index: var(--z-popover);
     overflow: hidden;
@@ -31,8 +29,7 @@
     color: var(--ink-2);
 }
 
-/* space-1 is exactly the focus ring's offset plus width, so the ring would sit flush against
-   the popover's border on a row that is focused when the menu opens. */
+/* space-1 would put a focused row's ring flush against the popover's border. */
 .target-menu__list {
     padding: var(--space-2);
 }

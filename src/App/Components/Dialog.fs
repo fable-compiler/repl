@@ -30,10 +30,8 @@ type Dialog =
                     // The element is not in the document yet when the ref runs.
                     window.setTimeout (
                         (fun () ->
-                            el.querySelector $".{c.dialog__close}"
-                            |> Option.iter (fun close ->
-                                (unbox<HTMLElement> close).focus()
-                            )
+                            el.querySelector<HTMLElement> $".{c.dialog__close}"
+                            |> Option.iter (fun close -> close.focus ())
                         ),
                         0
                     )

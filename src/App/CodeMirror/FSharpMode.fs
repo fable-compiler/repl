@@ -7,8 +7,7 @@ open Fable.Core.JsInterop
 open Glutinum.CodemirrorStreamparser
 open Glutinum.Types.UnionCases
 
-/// Fable's Regex always carries the global flag, which CodeMirror's `match` reads as a
-/// request for every hit in the line.
+/// Fable's Regex always sets the global flag, which CodeMirror's `match` reads as every hit in the line.
 let private regex (pattern: string) = JS.Constructors.RegExp.Create(pattern)
 
 type private Quote =
@@ -94,7 +93,7 @@ let private keywords =
             "while"
             "with"
             "yield"
-            // Reserved for future use, highlighted so they do not read as identifiers.
+            // Reserved for future use.
             "atomic"
             "break"
             "checked"
@@ -321,7 +320,7 @@ let private tokenTriple
 
     "string"
 
-/// Dispatches on the quotes following an opening ", which has already been consumed.
+/// The opening " has already been consumed.
 let private tokenOpenQuote
     (stream: StringStream)
     (state: State)
@@ -492,7 +491,7 @@ let private token (stream: StringStream) (state: State) =
     | Text(Verbatim, interpolated) -> tokenVerbatim stream state interpolated
     | Text(Triple, interpolated) -> tokenTriple stream state interpolated
 
-/// The single quote is left out: in F# it opens a type parameter far more often than a string.
+/// No single quote: in F# it opens a type parameter more often than a char literal.
 let private languageData =
     {|
         commentTokens =

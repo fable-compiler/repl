@@ -1,4 +1,3 @@
-/* Block: preset-option - a library set row, in the popover and in the Libraries panel. */
 .preset-option {
     display: grid;
     gap: var(--space-0);

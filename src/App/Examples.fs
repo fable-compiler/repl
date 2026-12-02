@@ -1,5 +1,4 @@
-/// The samples offered in the Examples panel. What they hold is the real files under
-/// src/Examples, grouped here the same way: one module per folder there.
+/// One module per folder under src/Examples.
 module REPL.Examples
 
 open Fable.Core
@@ -22,20 +21,16 @@ type Category =
         Items: Example list
     }
 
-/// Where Fable writes this module, which is what the glob below is relative to. The two have
-/// to agree, so they are declared together.
+/// Relative to where Fable writes this module, as the glob below is.
 [<Literal>]
 let private root = "../../Examples/"
 
-/// Vite reads the pattern at build time and inlines every match, so it has to be a literal.
-/// The check projects build into src/Examples, and their output is not example source.
+/// Vite only expands a literal pattern; the check projects write obj/ and bin/ under src/Examples.
 let private files: obj =
     emitJsExpr
         ()
         """import.meta.glob(["../../Examples/**/*.{fs,html,css}", "!../../Examples/**/obj/**", "!../../Examples/**/bin/**"], { query: "?raw", import: "default", eager: true })"""
 
-/// A sample the build knows about and the bundle does not would be a blank page, so what is
-/// missing is shown as the sample instead, named and in the editor.
 let private read (path: string) : string =
     let text: string = emitJsExpr (files, root, path) "$0[$1 + $2]"
 
@@ -65,7 +60,7 @@ module private Core =
             Name = "Hello world"
             Blurb = "Print to the console and read the generated code."
             Preset = None
-            Code = read "Core/Hello.fs"
+            Code = read "Core/HelloWorld.fs"
             Html = defaultHtml
             Css = noCss
         }
@@ -75,7 +70,7 @@ module private Core =
             Name = "Records and unions"
             Blurb = "Model data with F# types and pattern matching."
             Preset = None
-            Code = read "Core/Shapes.fs"
+            Code = read "Core/Records.fs"
             Html = defaultHtml
             Css = noCss
         }
@@ -95,7 +90,7 @@ module private Core =
         {
             Name = "JavaScript interop"
             Blurb =
-                "Reach JavaScript directly: emit, globals and dynamic access."
+                "Bind ES modules, globals and inline JavaScript, with interfaces and string enums."
             Preset = None
             Code = read "Core/Interop.fs"
             Html = defaultHtml
@@ -138,7 +133,7 @@ module private Ripple =
     let counter =
         {
             Name = "Counter"
-            Blurb = "The same counter, with a Var keeping the page in step."
+            Blurb = "A button and a value, with a Var keeping the page in step."
             Preset = Some Presets.ripple
             Code = read "Ripple/RippleCounter.fs"
             Html = defaultHtml
@@ -150,7 +145,7 @@ module private Ripple =
             Name = "Todo list"
             Blurb = "Add, tick off and remove items in a keyed list."
             Preset = Some Presets.ripple
-            Code = read "Ripple/Todos.fs"
+            Code = read "Ripple/RippleTodos.fs"
             Html = defaultHtml
             Css = read "shared/todos.css"
         }
@@ -160,7 +155,7 @@ module private Ripple =
             Name = "Clock"
             Blurb = "A time that ticks every second, with no redraw you write."
             Preset = Some Presets.ripple
-            Code = read "Ripple/Clock.fs"
+            Code = read "Ripple/RippleClock.fs"
             Html = defaultHtml
             Css = read "shared/clock.css"
         }
@@ -170,7 +165,7 @@ module private Ripple =
             Name = "Signals"
             Blurb = "A total that keeps itself right as its parts change."
             Preset = Some Presets.ripple
-            Code = read "Ripple/Signals.fs"
+            Code = read "Ripple/RippleSignals.fs"
             Html = defaultHtml
             Css = noCss
         }
@@ -181,9 +176,9 @@ module private Ripple =
             Blurb =
                 "Loads people from an API and shows loading, error and result."
             Preset = Some Presets.ripple
-            Code = read "Ripple/RandomUsers.fs"
+            Code = read "Ripple/RippleRandomUsers.fs"
             Html = defaultHtml
-            Css = read "Ripple/RandomUsers.css"
+            Css = read "shared/random-users.css"
         }
 
 module private React =
@@ -211,7 +206,7 @@ module private React =
     let felizClock =
         {
             Name = "Clock"
-            Blurb = "A time that ticks every second, started in an effect."
+            Blurb = "A time that ticks every second, from an effect that clears its timer."
             Preset = Some Presets.react
             Code = read "React/FelizClock.fs"
             Html = defaultHtml
@@ -221,7 +216,7 @@ module private React =
     let elmishCounter =
         {
             Name = "Counter"
-            Blurb = "The same counter, as a message, an update and a view."
+            Blurb = "A counter written as a model, messages, an update and a view."
             Preset = Some Presets.react
             Code = read "React/ElmishCounter.fs"
             Html = defaultHtml
@@ -239,14 +234,60 @@ module private React =
             Css = read "shared/clock.css"
         }
 
-    let useElmishCounter =
+    let elmishCommands =
         {
-            Name = "Counter with a delay"
-            Blurb = "A counter that resets a second after you ask it to."
+            Name = "useElmish and commands"
+            Blurb =
+                "Elmish inside a React component, with a command that resets the count a second later."
             Preset = Some Presets.react
-            Code = read "React/UseElmishCounter.fs"
+            Code = read "React/ElmishCommands.fs"
             Html = defaultHtml
             Css = read "shared/counter.css"
+        }
+
+    let elmishRandomUsers =
+        {
+            Name = "Random users"
+            Blurb =
+                "Loads people from an API in a command and decodes them with Thoth.Json."
+            Preset = Some Presets.react
+            Code = read "React/ElmishRandomUsers.fs"
+            Html = defaultHtml
+            Css = read "shared/random-users.css"
+        }
+
+module private Games =
+
+    let platformer =
+        {
+            Name = "Platformer"
+            Blurb =
+                "Run and jump across ledges, collect every gem, then reach the door."
+            Preset = None
+            Code = read "Core/Platformer.fs"
+            Html = defaultHtml
+            Css = read "shared/game.css"
+        }
+
+    let brickBreaker =
+        {
+            Name = "Brick breaker"
+            Blurb = "Bounce a ball off a paddle to clear a wall of bricks."
+            Preset = None
+            Code = read "Core/BrickBreaker.fs"
+            Html = defaultHtml
+            Css = read "shared/game.css"
+        }
+
+    let gameOfLife =
+        {
+            Name = "Game of Life"
+            Blurb =
+                "Conway's cellular automaton on a canvas: click cells to flip them, then play."
+            Preset = Some Presets.ripple
+            Code = read "Ripple/GameOfLife.fs"
+            Html = defaultHtml
+            Css = read "Ripple/GameOfLife.css"
         }
 
 let all =
@@ -278,6 +319,15 @@ let all =
                 ]
         }
         {
+            Title = "Games"
+            Items =
+                [
+                    Games.platformer
+                    Games.brickBreaker
+                    Games.gameOfLife
+                ]
+        }
+        {
             Title = "Fable.Ripple"
             Items =
                 [
@@ -303,19 +353,18 @@ let all =
                 [
                     React.elmishCounter
                     React.elmishClock
-                    React.useElmishCounter
+                    React.elmishCommands
+                    React.elmishRandomUsers
                 ]
         }
     ]
 
-/// Two categories can offer a sample with the same name, so the name alone does not say which
-/// one is on screen. The category it sits in completes it.
+/// Sample names are only unique within a category.
 let key (categoryTitle: string) (example: Example) =
     $"%s{categoryTitle}/%s{example.Name}"
 
 let private opening = List.head all
 
-/// What the REPL opens on: whatever is offered first.
 let first = List.head opening.Items
 
 let firstKey = key opening.Title first

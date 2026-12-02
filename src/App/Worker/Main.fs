@@ -1,4 +1,4 @@
-/// Runs Fable.Standalone off the main thread. Loaded as a module worker by State/Compiler.fs.
+/// Loaded as a module worker by State/Compiler.fs.
 module REPL.Worker.Main
 
 open Fable.Core
@@ -14,9 +14,7 @@ let private self: obj = jsNative
 type private IFableInit =
     abstract init: unit -> IFableManager
 
-/// A UMD bundle served as a static asset. Vite refuses to resolve a file in /public as a
-/// module, so it is fetched and evaluated instead: indirect eval runs it in the worker's
-/// global scope, which is where the bundle puts the compiler.
+/// Vite cannot import a file from /public as a module, and the UMD bundle must run in global scope.
 let private loadCompiler (url: string) : JS.Promise<unit> =
     emitJsExpr url "fetch($0).then(r => r.text()).then(src => (0, eval)(src))"
 
@@ -80,8 +78,7 @@ let private toClassification (item: SemanticClassification) =
         Class = unbox item.Type
     }
 
-/// An inlined member can be imported through the directory it was inlined from, which leaves
-/// a .. segment in the path no key carries.
+/// Imports of inlined members can contain a `..` segment that no key carries.
 let private normalize (path: string) =
     let parts = ResizeArray()
 
@@ -93,23 +90,37 @@ let private normalize (path: string) =
 
     String.concat "/" parts
 
-type private Writer(served: Map<string, string>) =
+/// Precompiled libraries and the served fable-library are JavaScript only.
+let private libraryFor (language: string) (libraryUrl: string) =
+    match language with
+    | "py" -> "fable-library-py"
+    | "rs" -> "fable-library-rust"
+    | "dart" -> "fable-library-dart"
+    | "beam" -> "fable-library-beam"
+    | _ -> libraryUrl
+
+type private Writer(served: Map<string, string>, language: string) =
     let builder = System.Text.StringBuilder()
 
     interface IWriter with
         member _.Write(text) =
             async { return builder.Append text |> ignore }
 
-        /// An import of a precompiled source file has to point at where its JavaScript is
-        /// served, not at the path it was compiled from.
         member _.MakeImportPath(path) =
-            Map.tryFind (normalize path) served |> Option.defaultValue path
+            match language with
+            | "py" ->
+                path
+                    .Replace("/", ".")
+                    .Replace("-", "_")
+                    .Replace(".py", "")
+                    .ToLowerInvariant()
+            | "js"
+            | "ts" -> Map.tryFind (normalize path) served |> Option.defaultValue path
+            | _ -> path
 
         member _.AddSourceMapping(_) = ()
         member _.Dispose() = ()
 
-    /// Fable brackets its output with blank lines, which are noise in the panel and in the
-    /// page the preview runs.
     member _.Result = builder.ToString().Trim()
 
 let private precompiledInfo (value: Precompiled) (chunks: string[]) =
@@ -131,19 +142,16 @@ type private Ready =
         Manager: IFableManager
         mutable Checker: IChecker
         mutable CheckerTime: float
-        /// What the checker was built with. FCS bakes these in, so changing them rebuilds it.
+        /// FCS bakes these into the checker.
         mutable Options: string[]
-        /// What tooltips and completions are answered from, so they never re-check.
         mutable Results: IParseAndCheckResults option
-        /// The library set loaded, and what it takes to check against it.
         mutable Preset: string
         mutable References: string[]
         mutable Read: string -> byte[]
         mutable Precompiled: IPrecompiledInfo option
-        /// Source path to the URL its compiled JavaScript is served from.
+        /// Source path to the URL of its compiled JavaScript.
         mutable Served: Map<string, string>
-        /// GetDescription formats the tooltip on every call, so the items the last completion
-        /// offered are kept to describe. They belong to the checker that produced them.
+        /// Items of the last completion, valid only for the checker that produced them.
         mutable Offered: CompletionItem[]
     }
 
@@ -152,7 +160,13 @@ let mutable private state: Ready option = None
 let private post (response: Response) =
     self?postMessage (Encode.toString 0 (responseEncoder response))
 
-/// FCS holds its options, so a change to them means a new checker.
+[<Literal>]
+let private typedArraysFlag = "--typedArrays"
+
+/// Fable reads --typedArrays; FCS does not know it.
+let private fSharpOptions (options: string[]) =
+    options |> Array.filter (fun option -> option <> typedArraysFlag)
+
 let private reconfigure (ready: Ready) (options: string[]) =
     if ready.Options <> options then
         let checker, time =
@@ -186,8 +200,6 @@ let private classify (ready: Ready) (results: IParseAndCheckResults) =
     ready.Manager.GetSemanticClassification results
     |> Array.map toClassification
 
-/// Everything a preset takes to check against: its assemblies, read in full because
-/// readAllBytes is synchronous, and its precompiled library.
 let private load (manager: IFableManager) (manifest: Manifest) =
     promise {
         let names = manifest.Assemblies |> Array.map fst
@@ -253,7 +265,6 @@ let private start compilerUrl (manifest: Manifest) (options: string[]) =
         post (Started manager.Version)
     }
 
-/// Swapping the preset means a new checker, so whatever the old one answered is dropped.
 let private reload (ready: Ready) (manifest: Manifest) =
     promise {
         let! names, reader, info, served = load ready.Manager manifest
@@ -282,6 +293,7 @@ let private compile
     (code: string)
     (language: string)
     (libraryUrl: string)
+    (typedArrays: bool)
     =
     promise {
         let results, parsing = measure (fun () -> check ready code)
@@ -307,22 +319,21 @@ let private compile
                 )
             )
         else
-            // Fable's JS async only unwinds the stack every 2000 binds; CompileToTargetAst
-            // recurses over the whole AST and needs an empty one.
+            // Fable's JS async only unwinds the stack every 2000 binds; CompileToTargetAst needs an empty one.
             do! Async.Sleep 0 |> Async.StartAsPromise
 
             let fable, transform =
                 measure (fun () ->
                     ready.Manager.CompileToTargetAst(
-                        libraryUrl,
+                        libraryFor language libraryUrl,
                         results,
                         fileName,
-                        None,
+                        Some typedArrays,
                         language
                     )
                 )
 
-            let writer = new Writer(ready.Served)
+            let writer = new Writer(ready.Served, language)
 
             do!
                 ready.Manager.PrintTargetAst(fable, writer)
@@ -343,8 +354,7 @@ let private compile
             )
     }
 
-/// The checker answers about the file it was given, so a symbol that file does not declare
-/// has no definition here to rewrite.
+/// Only symbols declared in the checked file can be renamed.
 let private uses
     (ready: Ready)
     (results: IParseAndCheckResults)
@@ -383,8 +393,7 @@ let private idOf (request: Request) =
     | Rename(id, _, _, _)
     | Declaration(id, _, _, _) -> Some id
 
-/// Whatever is asked of a worker that holds no checker is still answered, so nothing on the
-/// other side waits on a reply that is never coming.
+/// Every request must get a reply, even without a checker.
 let private notLoaded (request: Request) =
     let message = "The compiler is not loaded."
 
@@ -412,14 +421,22 @@ let private handle (request: Request) =
             | Load _, Some ready -> post (Loaded ready.Preset)
 
             | Check(id, code, options), Some ready ->
-                reconfigure ready options
+                reconfigure ready (fSharpOptions options)
                 let results = check ready code
                 post (Checked(id, Array.map toDiagnostic results.Errors))
                 post (Classified(id, classify ready results))
 
             | Compile(id, code, language, libraryUrl, options), Some ready ->
-                reconfigure ready options
-                return! compile ready id code language libraryUrl
+                reconfigure ready (fSharpOptions options)
+
+                return!
+                    compile
+                        ready
+                        id
+                        code
+                        language
+                        libraryUrl
+                        (Array.contains typedArraysFlag options)
 
             | Tooltip(id, line, column, lineText), Some ready ->
                 match ready.Results with
@@ -520,8 +537,7 @@ let private handle (request: Request) =
             match request, state with
             | Start _, _ -> post (StartFailed error.Message)
             | Load manifest, None -> post (StartFailed error.Message)
-            // Nothing was swapped: reload mutates only once every fetch has resolved, so
-            // the set named here is still the one loaded.
+            // reload mutates nothing until every fetch has resolved.
             | Load _, Some ready ->
                 post (LoadFailed(ready.Preset, error.Message))
             | request, _ ->
@@ -534,8 +550,7 @@ let private queue = ResizeArray<Request>()
 
 let mutable private draining = false
 
-/// Compile checks the code it is given, so a check queued ahead of one has nothing of its
-/// own left to report.
+/// A later Check or Compile reports diagnostics for newer code.
 let private superseded (request: Request) =
     match request with
     | Check _ ->
@@ -547,9 +562,7 @@ let private superseded (request: Request) =
         )
     | _ -> false
 
-/// Checking blocks the worker, so a request sent while one runs is not delivered until the
-/// next time the event loop is reached: yielding between requests is what puts it in the
-/// queue, and so what makes a superseded check visible as one.
+/// Messages sent during a check are only queued once the event loop runs.
 let private drain () =
     promise {
         try

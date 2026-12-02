@@ -1,4 +1,3 @@
-/* Block: sidebar - card when collapsed; left half of a joined card when a panel is open. */
 .sidebar {
     display: flex;
 }
@@ -48,7 +47,6 @@
     filter: brightness(0.94);
 }
 
-/* Single active-indicator device across the app: tinted tile + accent glyph. */
 .sidebar__item--active {
     background: var(--surface-2);
     color: var(--accent);

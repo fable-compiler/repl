@@ -48,7 +48,6 @@
     color: var(--accent);
 }
 
-/* Compilation failed: scrolls from the top, never clips its actions. */
 .output__failure {
     flex: 1;
     min-height: 0;

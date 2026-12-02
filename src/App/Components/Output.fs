@@ -1,8 +1,8 @@
 module REPL.Components.Output
 
-open Fable.Core.JsInterop
 open Fable.Ripple
 open Fable.Ripple.Dom
+open REPL.I18n
 
 type Output =
 
@@ -21,18 +21,18 @@ type Output =
                 Html.fragment children
             ]
 
-    /// Runs the compiled page. Same-origin, so its imports resolve against /js/repl and what
-    /// it prints can reach the console panel.
+    /// Without allow-same-origin the page has an opaque origin, so its imports are CORS requests.
+    /// Chrome intermittently leaves a reused sandboxed frame blank, so every page gets a new one.
     static member frame(page: Signal<string>) =
-        Html.iframe
-            [
-                attr.className c.output__frame
-                attr.title "Live preview"
-
-                attr.ref (fun (el: Glutinum.Web.HTMLElement) ->
-                    Signal.autorun (fun () -> el?srcdoc <- page.Value)
-                )
-            ]
+        Html.dynamic (fun () ->
+            Html.iframe
+                [
+                    attr.className c.output__frame
+                    attr.title Language.t.LivePreview
+                    attr.sandbox "allow-scripts allow-modals allow-forms allow-popups"
+                    attr.srcdoc page.Value
+                ]
+        )
 
     static member previewCard(children: DomItem list) =
         Html.div

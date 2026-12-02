@@ -7,18 +7,17 @@ open Thoth.Json.JavaScript
 open Glutinum.Web
 open type Glutinum.Web.Exports
 open REPL.Worker.Protocol
+open REPL.I18n
 
-/// Every state the compiler can be in, and in each one the library set it holds and the one
-/// it is on the way to. Keeping the wanted set here is what lets a switch asked for during a
-/// load be carried out instead of dropped.
+/// `holding` is the preset the worker uses, `wanted` the one being loaded.
 type CompilerStatus =
     | Starting of wanted: REPL.Presets.Preset
     | Switching of holding: REPL.Presets.Preset * wanted: REPL.Presets.Preset
     | Ready of holding: REPL.Presets.Preset
-    /// Nothing is loaded, or a start failed. A failed switch stays Ready on what it held.
+    /// A failed switch stays Ready on the preset it held.
     | Failed of reason: string
 
-    /// What the UI names as the current set, which is where it is going while it moves.
+    /// The wanted preset while one loads.
     member this.Preset =
         match this with
         | Starting wanted
@@ -34,21 +33,19 @@ type CompilerStatus =
 
 module Compiler =
 
-    let private compilerUrl = "/js/repl/bundle.min.js"
+    let private compilerUrl = served "js/repl/bundle.min.js"
 
-    let private manifestUrl (preset: string) = $"/presets/%s{preset}.json"
+    let private manifestUrl (preset: string) = served $"presets/%s{preset}.json"
 
-    /// Passed to the compiler as the base path of every library import it emits, so the
-    /// generated code resolves without rewriting.
-    let private libraryUrl = "/js/repl/fable-library-js"
+    /// Base path of every library import the compiler emits.
+    let private libraryUrl = served "js/repl/fable-library-js"
 
-    let private catalogueUrl = "/presets/index.json"
+    let private catalogueUrl = served "presets/index.json"
 
     let private status =
         Var.create (Failed "The compiler has not been started.")
 
-    /// Every set the build catalogued, in the order it wrote them. Empty until the catalogue
-    /// has been fetched, which is the first thing the app does.
+    /// Empty until the catalogue is fetched.
     let private catalogue = Var.create Array.empty<Catalogued>
 
     let private version = Var.create ""
@@ -60,7 +57,6 @@ module Compiler =
 
     let currentStatus: Signal<CompilerStatus> = status
 
-    /// Every library set on offer, described as REPL.Presets describes it.
     let presets: Signal<REPL.Presets.Preset list> =
         catalogue
         |> Signal.map (fun sets ->
@@ -69,12 +65,10 @@ module Compiler =
             |> List.map (fun set -> REPL.Presets.describe set.Name)
         )
 
-    /// The library set the code is compiled against, or the one it is about to be.
     let currentPreset: Signal<REPL.Presets.Preset option> =
         status |> Signal.map _.Preset
 
-    /// Every package that library set offers, as an id and a version. Read from the
-    /// catalogue, so it names the set the UI is showing even before the switch lands.
+    /// Packages of the wanted preset, available before the switch completes.
     let currentPackages: Signal<(string * string)[]> =
         Signal.computed (fun () ->
             match status.Value.Preset with
@@ -91,6 +85,13 @@ module Compiler =
     let diagnostics: Signal<Diagnostic[]> = messages
     let classification: Signal<Classification[]> = classes
     let generated: Signal<string> = output
+
+    let private runs = Var.create 0
+
+    /// Counts finished Run requests, which restart the preview even when the output is unchanged.
+    let reruns: Signal<int> = runs
+
+    let mutable private running = 0
     let timings: Signal<Timings option> = times
 
     let errorCount =
@@ -107,33 +108,36 @@ module Compiler =
 
     let mutable private instance: Worker option = None
 
-    /// Every request carries an id, so an answer can be matched to what asked for it.
     let mutable private nextId = 0
 
-    /// The newest check or compile. An answer to an older one describes code that has already
-    /// been edited, so it is dropped rather than shown.
+    /// Id of the newest check or compile. Answers to older ones are dropped.
     let mutable private live = 0
 
-    /// Tooltips and completions are asked for one at a time and awaited, so each is resolved
-    /// by id rather than pushed into a signal.
     let private waiting =
         System.Collections.Generic.Dictionary<int, obj -> unit>()
 
-    /// A library set is loaded by a request that carries no id, so what waits on one is held
-    /// here rather than in the table above, each under the set it is waiting for.
+    /// Load requests carry no id, so their waiters are keyed by preset name.
     let mutable private loading: (string * (unit -> unit) * (exn -> unit)) list =
         []
 
-    /// Settles every waiter on `name`, and fails the rest: a waiter for a set that is no
-    /// longer on the way is never going to be answered.
+    /// A waiter on a preset that is no longer wanted is never answered.
     let private settleLoad (name: string) =
+        let next =
+            match status.Peek() with
+            | Switching(_, wanted) -> Some wanted.Name
+            | _ -> None
+
         let waiters = loading
         loading <- []
 
         for wanted, resolve, reject in waiters do
-            if wanted = name then
-                resolve ()
-            else
+            match next with
+            | Some next when wanted = next ->
+                loading <- (wanted, resolve, reject) :: loading
+            | Some next ->
+                reject (exn $"Loading %s{wanted} was abandoned for %s{next}.")
+            | None when wanted = name -> resolve ()
+            | None ->
                 reject (exn $"Loading %s{wanted} was abandoned for %s{name}.")
 
     let private failLoad (reason: string) =
@@ -143,12 +147,9 @@ module Compiler =
         for _, _, reject in waiters do
             reject (exn reason)
 
-    /// Fetched once each: a library set holds nothing that changes while the page is open.
     let private manifests =
         System.Collections.Generic.Dictionary<string, Manifest>()
 
-    /// The panel is where anything that stops a compile is reported, so a failure that never
-    /// reached the compiler is reported there too rather than only in the console.
     let private report (message: string) =
         messages.Set
             [|
@@ -178,14 +179,16 @@ module Compiler =
             worker.postMessage (Encode.toString 0 (requestEncoder request))
         | None -> ()
 
-    /// Sent only once the worker has answered, so a switch asked for while one was in flight
-    /// is carried out rather than dropped.
+    /// Runs when the worker answers the load in flight.
     let mutable private sendPending: (unit -> unit) = id
 
     let private settled (name: string) =
-        status.Set(Ready(REPL.Presets.describe name))
+        Signal.batch (fun () ->
+            status.Set(Ready(REPL.Presets.describe name))
+            sendPending ()
+        )
+
         settleLoad name
-        sendPending ()
 
     let private receive (payload: string) =
         match Decode.fromString responseDecoder payload with
@@ -202,20 +205,24 @@ module Compiler =
             status.Set(Failed message)
             failLoad message
             sendPending <- id
-        // The worker swapped nothing, so the session carries on against what it still holds.
+        // The worker keeps the preset it held.
         | Ok(LoadFailed(name, message)) ->
             settled name
 
-            report
-                $"The library set could not be swapped, so %s{name} is still in use. %s{message}"
+            report (Language.t.SetNotSwapped name message)
         | Ok(Checked(id, diagnostics)) when id = live ->
             messages.Set diagnostics
         | Ok(Classified(id, items)) when id = live -> classes.Set items
         | Ok(Compiled(id, code, diagnostics, stats)) when id = live ->
-            output.Set code
-            messages.Set diagnostics
-            times.Set(Some stats)
-            busy.Set false
+            Signal.batch (fun () ->
+                output.Set code
+                messages.Set diagnostics
+                times.Set(Some stats)
+                busy.Set false
+
+                if id = running then
+                    runs.Set(runs.Peek() + 1)
+            )
         | Ok(FoundTooltip(id, lines)) -> settle id lines
         | Ok(FoundCompletions(id, completions)) -> settle id completions
         | Ok(FoundDescription(id, tooltips)) -> settle id tooltips
@@ -224,8 +231,7 @@ module Compiler =
         | Ok(Crashed(id, message)) ->
             JS.console.error ("[compiler] " + message)
 
-            // A crash answers one request. The checker is intact, so the session is too:
-            // a compile reports it and a query resolves empty rather than hanging.
+            // The checker survives a crash.
             if id = live then
                 busy.Set false
                 report message
@@ -234,8 +240,7 @@ module Compiler =
         | Ok _ -> ()
         | Error message -> JS.console.error ("[compiler] " + message)
 
-    /// A dev server answers an unknown path with the application shell under a 200, so an
-    /// ok response is not enough to know the body is JSON.
+    /// The Vite dev server answers an unknown path with index.html and a 200.
     let private fetchJson (url: string) : JS.Promise<obj option> =
         promise {
             let! response = fetch url
@@ -249,6 +254,24 @@ module Compiler =
                 return None
         }
 
+    let private resolve (manifest: Manifest) =
+        let precompiled = manifest.Precompiled
+
+        { manifest with
+            Assemblies =
+                manifest.Assemblies
+                |> Array.map (fun (name, path) -> name, served path)
+            Precompiled =
+                { precompiled with
+                    Files =
+                        precompiled.Files
+                        |> Array.map (fun (source, rootModule, path) ->
+                            source, rootModule, served path
+                        )
+                    InlineExprChunks = precompiled.InlineExprChunks |> Array.map served
+                }
+        }
+
     let private fetchManifest (name: string) : JS.Promise<Manifest> =
         promise {
             match manifests.TryGetValue name with
@@ -260,14 +283,12 @@ module Compiler =
                 match value with
                 | None -> return failwith $"No preset at %s{url}"
                 | Some value ->
-                    let manifest = unbox<Manifest> value
+                    let manifest = resolve (unbox<Manifest> value)
                     manifests[name] <- manifest
                     return manifest
         }
 
-    /// Dropped when the editor is handed different code, and when the library set changes:
-    /// without this a compile that produces the same output as the last one is not a change,
-    /// and nothing downstream reacts.
+    /// Without this, a compile that produces the same output as the last one notifies nobody.
     let clear () =
         output.Set ""
         times.Set None
@@ -290,8 +311,7 @@ module Compiler =
                     return sets
         }
 
-    /// The library set a name belongs to when the loaded set does not define it, which is
-    /// what turns "'Feliz' is not defined" into something a reader can act on.
+    /// The only other preset that defines `name`, when the current one does not.
     let holderOf (name: string) : REPL.Presets.Preset option =
         let sets = catalogue.Peek()
 
@@ -313,8 +333,7 @@ module Compiler =
                     | _ -> None
         | _ -> None
 
-    /// Boots the worker against the first set the build catalogued, or `wanted` when the
-    /// caller has one in mind. Everything else waits on the catalogue, so this runs first.
+    /// Falls back to the first catalogued preset when `wanted` is not catalogued.
     let start (wanted: string option) =
         let worker: Worker =
             emitJsExpr
@@ -348,7 +367,7 @@ module Compiler =
 
             send (Start(compilerUrl, manifest))
         }
-        // Nothing else reports this: the worker is never reached, so it cannot answer.
+        // The worker is never reached, so it never answers.
         |> Promise.catchEnd (fun error ->
             status.Set(Failed error.Message)
             failLoad error.Message
@@ -358,21 +377,24 @@ module Compiler =
         fetchManifest wanted.Name
         |> Promise.map (fun manifest -> send (Load manifest))
         |> Promise.catchEnd (fun error ->
-            // The worker was never asked, so it will not answer and nothing else can settle
-            // this. What it held is still loaded.
+            // The worker was never asked, so it never answers.
             match status.Peek() with
             | Switching(holding, _) ->
                 status.Set(Ready holding)
 
-                report
-                    $"%s{wanted.Name} could not be loaded, so %s{holding.Name} is still in use. %s{error.Message}"
+                report (
+                    Language.t.SetNotLoaded
+                        wanted.Name
+                        holding.Name
+                        error.Message
+                )
             | _ -> status.Set(Failed error.Message)
 
             failLoad error.Message
+            sendPending <- id
         )
 
-    /// Builds the checker against another library set. Resolves once the worker holds it, so
-    /// what is compiled next is compiled against it, and rejects if it never will.
+    /// Resolves once the worker holds `wanted`, rejects if it never will.
     let load (wanted: REPL.Presets.Preset) : JS.Promise<unit> =
         match status.Peek() with
         | Ready holding when holding = wanted -> Promise.lift ()
@@ -384,8 +406,7 @@ module Compiler =
                 clear ()
                 sendLoad wanted
             )
-        // A load is in flight. The worker answers one request at a time, so this one is sent
-        // when that answer arrives rather than now.
+        // The worker answers one load at a time.
         | Starting _
         | Switching _ ->
             Promise.create (fun resolve reject ->
@@ -403,7 +424,6 @@ module Compiler =
                         | _ -> settleLoad wanted.Name
             )
 
-    /// What FCS and Fable are told, built from the settings and the chosen target.
     let private options () =
         let target = Settings.target.Value
 
@@ -438,6 +458,10 @@ module Compiler =
                 )
             )
 
+    let run (code: string) =
+        compile code
+        running <- live
+
     let private check (code: string) =
         if status.Peek().IsReady && not (busy.Peek()) then
             nextId <- nextId + 1
@@ -454,7 +478,6 @@ module Compiler =
             send (build nextId)
         )
 
-    /// Nothing can be asked before the checker exists.
     let private tryAsk (build: int -> Request) : JS.Promise<'T option> =
         if status.Peek().IsReady then
             ask build |> Promise.map Some
@@ -497,9 +520,7 @@ module Compiler =
         tryAsk (fun id -> Declaration(id, line, column, lineText))
         |> Promise.map (Option.defaultValue NotDeclared)
 
-    /// Type-checks as the code settles, so diagnostics do not wait for Run. Reading the status
-    /// as well is what makes the first check happen: it is scheduled again once the compiler
-    /// is ready, rather than being dropped while it was still starting.
+    /// Reading the status reschedules the first check once the compiler is ready.
     let watch (code: Signal<string>) (delay: int) =
         let mutable pending = 0
 

@@ -68,8 +68,7 @@ mkdirSync(entryDir, { recursive: true });
 const input = {};
 
 for (const [specifier, name] of packages) {
-    // `export *` from a CommonJS module exports nothing, so the names are read off the loaded
-    // module and re-exported one by one.
+    // `export *` from a CommonJS module exports nothing.
     const names = Object.keys(require(specifier)).filter(
         (key) =>
             key !== "default" && identifier.test(key) && !reserved.has(key),
@@ -101,7 +100,7 @@ try {
             target: "esnext",
             rollupOptions: {
                 input,
-                // One shared chunk holds react, so every entry sees the same copy and hooks work.
+                // Every entry must share one copy of react for hooks to work.
                 preserveEntrySignatures: "allow-extension",
                 output: {
                     format: "es",

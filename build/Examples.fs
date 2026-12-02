@@ -7,8 +7,7 @@ open Build.Workspace
 
 let private examplesRoot = Workspace.src.Examples.``.``
 
-/// Neither is a library set: Core is compiled into every set's check project, and shared
-/// holds the stylesheets and the page, which the app reads raw.
+/// Core is compiled into every preset's check project; shared holds files the app reads raw.
 let private shared =
     set
         [
@@ -21,7 +20,7 @@ let private registry = Path.Combine(Workspace.src.App.``.``, "Examples.fs")
 let private projectOf (preset: string) =
     Path.Combine(examplesRoot, preset, $"Examples.%s{preset}.fsproj")
 
-/// Every sample has to reach the app, and `read` only fails once the page is open.
+/// `read` only fails at runtime, so an unregistered sample goes unnoticed.
 let private checkRegistry () =
     let text = File.ReadAllText registry
 
@@ -54,9 +53,6 @@ let private checkRegistry () =
             failwith
                 $"src/Examples/%s{relative} is read by nothing - add it to %s{Path.GetFileName registry}"
 
-/// The REPL compiles the examples in the browser, where a mistake only shows up as a
-/// diagnostic in the panel. A project per library set type-checks them against the packages
-/// that set holds, so a broken one fails the build instead.
 let check () =
     checkRegistry ()
 

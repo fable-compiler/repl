@@ -2,6 +2,7 @@ module REPL.Components.Sidebar
 
 open Fable.Ripple
 open Fable.Ripple.Dom
+open REPL.I18n
 
 type Sidebar =
 
@@ -31,8 +32,8 @@ type Sidebar =
             [
                 attr.className c.sidebar__item
                 attr.toggleClass (c.``sidebar__item--active``, isActive)
-                attr.custom ("title", label)
-                attr.custom ("aria-label", label)
+                attr.title label
+                attr.aria ("label", label)
 
                 on.click onClick
 
@@ -46,9 +47,9 @@ type Sidebar =
             isOpen
             |> Signal.map (fun isOpen ->
                 if isOpen then
-                    "Collapse the sidebar"
+                    Language.t.CollapseSidebar
                 else
-                    "Expand the sidebar"
+                    Language.t.ExpandSidebar
             )
 
         Html.button

@@ -1,6 +1,9 @@
 namespace REPL.State
 
 open Fable.Ripple
+open REPL.I18n
+
+open type Glutinum.Web.Exports
 
 type SidePanel =
     | ExamplesPanel
@@ -11,11 +14,11 @@ type SidePanel =
 
     member this.Title =
         match this with
-        | ExamplesPanel -> "Examples"
-        | LibrariesPanel -> "Libraries"
-        | SettingsPanel -> "Settings"
-        | CompilationPanel -> "Compilation"
-        | AboutPanel -> "About the REPL"
+        | ExamplesPanel -> Language.t.Examples
+        | LibrariesPanel -> Language.t.Libraries
+        | SettingsPanel -> Language.t.Settings
+        | CompilationPanel -> Language.t.Compilation
+        | AboutPanel -> Language.t.AboutTheRepl
 
     member this.Icon =
         match this with
@@ -40,7 +43,8 @@ module Layout =
     let outputSplit = Setting.float "output-split" 0.5
     let problemsSplit = Setting.float "problems-split" 0.22
 
-    let private sidebarOpen = Var.create true
+    let private sidebarOpen =
+        Var.create (window.matchMedia "(min-width: 900px)").matches
     let private panel = Var.create ExamplesPanel
 
     let isSidebarOpen: Signal<bool> = sidebarOpen

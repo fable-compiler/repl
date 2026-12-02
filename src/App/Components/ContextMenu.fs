@@ -4,11 +4,11 @@ open Fable.Ripple.Dom
 open Glutinum.Web
 open type Glutinum.Web.Exports
 open REPL.Components.Button
+open REPL.I18n
 
 type MenuItem =
     | Separator
-    /// Run is None for an action the browser will not let a page perform, which is shown
-    /// greyed rather than left out: a menu without Paste reads as broken.
+    /// None for an action the browser does not let a page perform; it is shown disabled.
     | Action of label: string * keys: Key list * run: (unit -> unit) option
 
 type ContextMenu =
@@ -69,7 +69,7 @@ type ContextMenu =
             [
                 attr.className c.``context-menu``
                 attr.role "menu"
-                attr.aria ("label", "Editor actions")
+                attr.aria ("label", Language.t.EditorActions)
 
                 attr.styleProperty ("left", $"%f{x}px")
                 attr.styleProperty ("top", $"%f{y}px")

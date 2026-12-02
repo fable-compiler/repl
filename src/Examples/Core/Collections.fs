@@ -2,11 +2,12 @@ module Collections
 
 let words =
     [
-        "fable"
-        "ripple"
-        "compiler"
-        "browser"
-        "repl"
+        "fig"
+        "banana"
+        "apple"
+        "kiwi"
+        "blueberry"
+        "cherry"
     ]
 
 words
@@ -18,12 +19,12 @@ let total = [ 1..10 ] |> List.sumBy (fun n -> n * n)
 
 printfn "sum of squares: %i" total
 
-// Array and Seq carry the same functions. A seq is lazy, so nothing runs until it is asked
-// for an element, which is why the filter here only happens inside the iter.
+// Array and Seq carry the same functions as List.
 let lengths = words |> List.map String.length |> List.toArray
 
 printfn "longest: %i" (Array.max lengths)
 
+// A seq is lazy: nothing is filtered until Seq.iter asks for the elements.
 seq { 1..10 } |> Seq.filter (fun n -> n % 3 = 0) |> Seq.iter (printfn "%i")
 
 let grouped =
@@ -31,4 +32,5 @@ let grouped =
     |> List.groupBy (fun word -> word[0])
     |> List.map (fun (letter, items) -> letter, List.length items)
 
-printfn "%A" grouped
+for letter, count in grouped do
+    printfn "%c: %i" letter count

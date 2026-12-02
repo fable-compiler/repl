@@ -1,5 +1,4 @@
-/// The checker offers names it knows about, never keywords, so they are completed from here.
-/// FSAC keeps its own list for the same reason.
+/// The checker never offers keywords in completion.
 module REPL.CodeMirror.Keywords
 
 let all =

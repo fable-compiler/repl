@@ -6,6 +6,7 @@ open REPL.Targets
 open REPL.Components.TargetOption
 open REPL.Components.Button
 open REPL.State
+open REPL.I18n
 
 module Store = REPL.State.Settings
 
@@ -27,7 +28,7 @@ type Settings =
 
     // The input must stay directly before the switch: :checked + .settings__switch styles it.
     static member flag
-        (label: string, help: string, isOn: Signal<bool>, ?onToggle)
+        (label: string, help: string, isOn: Signal<bool>, ?onToggle, ?cli: string)
         =
         Html.label
             [
@@ -60,6 +61,15 @@ type Settings =
                                 attr.className c.``settings__flag-help``
                                 Html.text help
                             ]
+
+                        cli
+                        |> optionally (fun cli ->
+                            Html.code
+                                [
+                                    attr.className c.``settings__flag-cli``
+                                    Html.text cli
+                                ]
+                        )
                     ]
             ]
 
@@ -109,20 +119,21 @@ type Settings =
             ]
 
     static member private toggle
-        (setting: Setting<bool>, label: string, help: string)
+        (setting: Setting<bool>, label: string, help: string, ?cli: string)
         =
         Settings.flag (
             label,
             help,
             setting.Signal,
-            fun () -> Setting.toggle setting
+            (fun () -> Setting.toggle setting),
+            ?cli = cli
         )
 
     static member view() =
         Html.div
             [
                 Settings.group (
-                    "Compilation target",
+                    Language.t.CompilationTarget,
                     [
                         TargetOption.list (
                             Target.all
@@ -141,39 +152,40 @@ type Settings =
                             )
                         )
 
-                        Settings.note
-                            "Switching target recompiles. Only JavaScript runs in the browser."
+                        Settings.note Language.t.SwitchingTargetNote
                     ]
                 )
 
                 Settings.group (
-                    "Compiler",
+                    Language.t.Compiler,
                     [
                         Settings.toggle (
                             Store.typedArrays,
-                            "Typed arrays",
-                            "Compile F# arrays to JS typed arrays (Int32Array...) instead of plain arrays."
+                            Language.t.TypedArrays,
+                            Language.t.TypedArraysHelp,
+                            cli = "--typedArrays"
                         )
                         Settings.toggle (
                             Store.defineDebug,
-                            "Define DEBUG",
-                            "Adds the DEBUG symbol, enabling #if DEBUG blocks and assertions."
+                            Language.t.DefineDebug,
+                            Language.t.DefineDebugHelp,
+                            cli = "--define DEBUG"
                         )
                     ]
                 )
 
                 Settings.group (
-                    "Editor",
+                    Language.t.Editor,
                     [
                         Settings.toggle (
                             Store.inlineDiagnostics,
-                            "Inline diagnostics",
-                            "Show compiler messages under the offending line."
+                            Language.t.InlineDiagnostics,
+                            Language.t.InlineDiagnosticsHelp
                         )
 
                         Settings.choice (
-                            "Indentation",
-                            "Number of spaces inserted by Tab.",
+                            Language.t.Indentation,
+                            Language.t.IndentationHelp,
                             [
                                 2
                                 4
@@ -197,15 +209,38 @@ type Settings =
                 )
 
                 Settings.group (
-                    "Reset",
+                    Language.t.Language,
+                    [
+                        Html.div
+                            [
+                                attr.className c.settings__options
+
+                                yield!
+                                    Language.all
+                                    |> List.map (fun language ->
+                                        Settings.option (
+                                            language.NativeName,
+                                            Signal.constant (
+                                                language = Language.current
+                                            ),
+                                            fun () -> Language.change language
+                                        )
+                                    )
+                            ]
+
+                        Settings.note Language.t.LanguageNote
+                    ]
+                )
+
+                Settings.group (
+                    Language.t.ResetHeading,
                     [
                         Button.secondary (
-                            "Restore defaults",
+                            Language.t.RestoreDefaults,
                             fun _ -> Store.restoreDefaults ()
                         )
 
-                        Settings.note
-                            "Puts everything on this panel back to its default. The theme and the layout are not affected."
+                        Settings.note Language.t.RestoreDefaultsNote
                     ]
                 )
             ]

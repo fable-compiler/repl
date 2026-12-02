@@ -2,6 +2,7 @@ module REPL.Views.Examples
 
 open Fable.Ripple
 open Fable.Ripple.Dom
+open REPL.I18n
 
 type Examples =
 
@@ -89,7 +90,7 @@ type Examples =
                             Html.span
                                 [
                                     attr.className c.``examples__open-mark``
-                                    Html.text "open"
+                                    Html.text Language.t.OpenMark
                                 ]
                         else
                             Html.none
@@ -98,7 +99,7 @@ type Examples =
                             Html.span
                                 [
                                     attr.className c.``examples__output-only``
-                                    Html.text "output only"
+                                    Html.text Language.t.OutputOnly
                                 ]
                         else
                             Html.none

@@ -8,10 +8,9 @@ open Glutinum.Web
 open type Glutinum.Web.Exports
 
 let private rows (rowClass: string) (menu: HTMLElement) : HTMLElement[] =
-    emitJsExpr (menu, rowClass) "Array.from($0.querySelectorAll('.' + $1))"
+    menu.querySelectorAll<HTMLElement>($".{rowClass}").values () |> Array.ofSeq
 
-/// One navbar popover: what it is called, and the row classes its arrow keys walk. Swapping
-/// two of these strings used to compile and break only keyboard navigation.
+/// RowClass and ActiveClass are the rows the arrow keys walk and the one focused first.
 type Popover =
     {
         /// Also what the chip's aria-controls points at.

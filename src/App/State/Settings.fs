@@ -16,8 +16,6 @@ let inlineDiagnostics = Setting.bool "inline-diagnostics" true
 
 let indentSize = Setting.int "indent-size" 4
 
-/// What the Settings panel offers. The theme, the layout splits and the example categories
-/// are settings too, and are reached from where they belong rather than from here.
 let restoreDefaults () =
     target.Reset()
     typedArrays.Reset()

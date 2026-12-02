@@ -15,7 +15,7 @@
     /* ink */
     --ink: #101b28;
     --ink-2: #4f6070;
-    --ink-3: #5d6d83;
+    --ink-3: #56667c;
 
     /* semantic */
     --accent: #0f66c2;
@@ -39,7 +39,7 @@
     --syntax-value: #294a7a;
     --syntax-property: #1f6b45;
 
-    /* tinted fills, derived so they track the theme */
+    /* tinted fills */
     --tint-accent: color-mix(in oklab, var(--accent) 9%, transparent);
     --tint-accent-strong: color-mix(in oklab, var(--accent) 14%, transparent);
     --tint-danger: color-mix(in oklab, var(--danger) 9%, transparent);
@@ -57,7 +57,7 @@
         "JetBrains Mono Variable", "JetBrains Mono", ui-monospace,
         SFMono-Regular, monospace;
     --text-2xs: 0.625rem; /* 10px  - pills, badges */
-    --text-xs: 0.688rem; /* 11px  - helper text, meta */
+    --text-xs: 0.75rem; /* 12px  - helper text, meta */
     --text-sm: 0.781rem; /* 12.5px - UI default */
     --text-code: 0.781rem; /* 12.5px - editor */
     --text-md: 0.813rem; /* 13px  - buttons */
@@ -105,6 +105,7 @@
 
     /* z */
     --z-grip: 2;
+    --z-drawer: 20;
     --z-header: 30;
     --z-popover-scrim: 35;
     --z-popover: 40;
@@ -130,7 +131,7 @@
 
     --ink: #e8eef6;
     --ink-2: #9aabbd;
-    --ink-3: #8695a9;
+    --ink-3: #8e9db1;
 
     --accent: #7cc0ff;
     --accent-ink: #08131f;

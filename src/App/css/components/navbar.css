@@ -1,4 +1,3 @@
-/* Block: header */
 .navbar {
     flex: none;
     display: flex;
@@ -45,7 +44,6 @@
     white-space: nowrap;
 }
 
-/* The compiler takes a while to arrive, and nothing can be run until it has. */
 .navbar__version--loading {
     animation: navbar-version-pulse 1.4s ease-in-out infinite;
 }
@@ -79,19 +77,21 @@
 }
 
 .navbar__start {
-    flex: none;
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: var(--space-3);
     justify-content: start;
-    width: 50%;
 }
 
 .navbar__tail {
-    justify-content: flex-end;
+    flex: none;
+    margin-left: auto;
     display: flex;
+    align-items: center;
+    justify-content: flex-end;
     color: #fff;
-    width: 50%;
     gap: var(--space-3);
 }
 
@@ -106,6 +106,15 @@
     font-size: var(--text-sm);
     font-weight: 500;
     white-space: nowrap;
+}
+
+.navbar__link > .icon {
+    display: none;
+}
+
+.navbar__link:hover {
+    background: var(--brand-deep);
+    text-decoration: none;
 }
 
 .navbar__theme {
@@ -149,7 +158,6 @@
     position: relative;
 }
 
-/* Opens one of the navbar menus. */
 .navbar__chip {
     position: relative;
     display: flex;
@@ -169,14 +177,11 @@
 
 .navbar__chip:hover,
 .navbar__chip--open {
-    /* Only the open chip clears the scrim, so clicking the other one dismisses this menu
-       instead of opening a second alongside it. */
+    /* Above the scrim, so a click on the other chip dismisses the open menu. */
     z-index: calc(var(--z-popover-scrim) + 1);
     background: var(--brand-deep);
 }
 
-/* The switch takes seconds and the value already reads as the set being loaded, so the chip
-   says so where the click happened rather than only in the corner badge. */
 .navbar__chip--loading .navbar__chip-value {
     animation: navbar-version-pulse 1.1s var(--ease) infinite;
 }
@@ -210,4 +215,87 @@
 
 .navbar__dot--runnable {
     background: var(--success);
+}
+
+.navbar__theme-toggle {
+    display: none;
+}
+
+@media (max-width: 1199px) {
+    .navbar {
+        gap: var(--space-3) var(--space-5);
+    }
+
+    .navbar__link {
+        justify-content: center;
+        width: var(--control-height);
+        height: var(--control-height);
+        padding: 0;
+        border: var(--border-width) solid var(--rule-on-brand);
+    }
+
+    .navbar__link > .icon {
+        display: block;
+    }
+
+    .navbar__link-text,
+    .navbar__theme,
+    .navbar .button__shortcut {
+        display: none;
+    }
+
+    .navbar__theme-toggle {
+        display: inline-flex;
+    }
+}
+
+/* Start and tail dissolve so their items wrap as one list. */
+@media (max-width: 899px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: var(--space-2) var(--space-3);
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .navbar::after {
+        content: "";
+        order: 2;
+        flex-basis: 100%;
+        margin-top: calc(var(--space-2) * -1);
+    }
+
+    .navbar__start,
+    .navbar__tail {
+        display: contents;
+    }
+
+    .navbar__brand {
+        order: 0;
+        margin-right: auto;
+    }
+
+    .navbar__tail > * {
+        order: 1;
+    }
+
+    .navbar__start > *,
+    .navbar__tail > .navbar__target-anchor {
+        order: 3;
+    }
+
+    .navbar__target-anchor {
+        position: static;
+    }
+
+    .navbar .target-menu {
+        top: calc(100% + var(--space-1));
+        right: var(--space-4);
+        width: min(344px, calc(100vw - 2 * var(--space-4)));
+    }
+}
+
+@media (max-width: 640px) {
+    .navbar__chip-label {
+        display: none;
+    }
 }

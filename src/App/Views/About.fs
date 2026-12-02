@@ -2,6 +2,7 @@ module REPL.Views.About
 
 open Fable.Ripple
 open Fable.Ripple.Dom
+open REPL.I18n
 
 type About =
 
@@ -39,8 +40,7 @@ type About =
                 Html.p
                     [
                         attr.className c.about__intro
-                        Html.text
-                            "The REPL compiles F# to JavaScript entirely in your browser. Nothing leaves the page unless you share a snippet."
+                        Html.text Language.t.AboutIntro
                     ]
 
                 yield! versions |> List.map About.row
@@ -49,13 +49,16 @@ type About =
                     [
                         attr.className c.about__links
 
-                        About.link ("Documentation", "https://fable.io/docs/")
                         About.link (
-                            "Source on GitHub",
+                            Language.t.Documentation,
+                            "https://fable.io/docs/"
+                        )
+                        About.link (
+                            Language.t.SourceOnGitHub,
                             "https://github.com/fable-compiler/repl"
                         )
                         About.link (
-                            "Report an issue",
+                            Language.t.ReportAnIssue,
                             "https://github.com/fable-compiler/repl/issues"
                         )
                     ]

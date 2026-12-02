@@ -2,6 +2,7 @@ module REPL.Components.SidebarPanel
 
 open Fable.Ripple
 open Fable.Ripple.Dom
+open REPL.I18n
 
 type SidebarPanel =
 
@@ -36,7 +37,7 @@ type SidebarPanel =
                 Html.button
                     [
                         attr.className c.``sidebar-panel__close``
-                        attr.aria ("label", "Close the panel")
+                        attr.aria ("label", Language.t.ClosePanel)
                         on.click (fun _ -> onClose ())
                         Icons.cross ()
                     ]

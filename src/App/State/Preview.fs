@@ -16,11 +16,11 @@ type LogEntry =
         Text: string
     }
 
-/// Runs the generated code in an iframe and collects what it prints.
 module Preview =
 
     let private entries = Var.create List.empty<LogEntry>
-    let private document = Var.create ""
+    /// Every show reloads the frame, even with the same page.
+    let private document = Var.createWith (fun _ _ -> false) ""
 
     let log: Signal<LogEntry list> = entries
     let page: Signal<string> = document
@@ -39,8 +39,6 @@ module Preview =
 
         entries.Set(entries.Peek() @ [ entry ])
 
-    /// Forwards what the generated code prints to the page that hosts it. The iframe is
-    /// same-origin, which is what lets the compiled imports resolve against /js/repl.
     let private bridge =
         """
 <script>
@@ -62,28 +60,23 @@ module Preview =
 </script>
 """
 
-    /// The generated code imports react by name, which a browser only resolves through a
-    /// map. The three entries share one copy of react, so hooks see a single renderer.
+    /// The three entries must share one copy of react for hooks to work.
     let private imports =
-        """
+        $"""
 <script type="importmap">
-{
-  "imports": {
-    "react": "/js/npm/react.js",
-    "react-dom": "/js/npm/react-dom.js",
-    "react-dom/client": "/js/npm/react-dom-client.js"
-  }
-}
+{{
+  "imports": {{
+    "react": "%s{served "js/npm/react.js"}",
+    "react-dom": "%s{served "js/npm/react-dom.js"}",
+    "react-dom/client": "%s{served "js/npm/react-dom-client.js"}"
+  }}
+}}
 </script>
 """
 
-    /// The page is the user's own HTML with the stylesheet, the console bridge and the
-    /// compiled module put in before it closes.
     let show (code: string) (html: string) (css: string) =
         clear ()
 
-        // Wrapped in the same shell the HTML tab starts with, so deleting the closing tags
-        // there does not quietly give the preview a different page.
         let page =
             if html.Contains "</body>" then
                 html
@@ -92,6 +85,18 @@ module Preview =
                     "<div id=\"app\"></div>",
                     html
                 )
+
+        // An HTML parser ends a raw-text element at the first `</tag`, in any case.
+        let escape (tag: string) (text: string) =
+            System.Text.RegularExpressions.Regex.Replace(
+                text,
+                $"</(%s{tag})",
+                "<\\/$1",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase
+            )
+
+        let css = escape "style" css
+        let code = escape "script" code
 
         let injected =
             $"""<style>

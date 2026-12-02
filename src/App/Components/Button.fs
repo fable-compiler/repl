@@ -4,8 +4,7 @@ open Fable.Core.JsInterop
 open Fable.Ripple
 open Fable.Ripple.Dom
 
-/// One keycap of a shortcut. The named ones are drawn, because their glyphs render badly in
-/// the text fonts and are unreadable at the size a keycap is set in.
+/// Mod, Shift, Enter and Tab are drawn: their text glyphs are unreadable at keycap size.
 type Key =
     | Mod
     | Shift
@@ -15,8 +14,7 @@ type Key =
 
 type Shortcut =
 
-    /// Mac draws its modifiers; everywhere else they have a name and no glyph. The flag
-    /// says which, because only spelled-out keycaps need joining to what follows them.
+    /// The flag is true for a glyph; only spelled-out keycaps are joined to the next one.
     static member private keycap(key: Key) =
         match key with
         | Mod ->

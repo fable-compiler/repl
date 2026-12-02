@@ -6,8 +6,7 @@ open REPL.Presets
 
 type PresetOption =
 
-    /// One library set to pick. `role` differs by where the row is: a radio inside the
-    /// navbar menu, a pressable button in the Libraries panel.
+    /// `role` is a radio in the navbar menu and a pressable button in the Libraries panel.
     static member private row
         (
             preset: Preset,

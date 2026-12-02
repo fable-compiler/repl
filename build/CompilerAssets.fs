@@ -14,7 +14,7 @@ type Versions =
     {
         Standalone: string
         Metadata: string
-        /// The Fable this build of the browser compiler was made from.
+        /// The Fable version the browser compiler was built from.
         Fable: string
     }
 
@@ -31,7 +31,7 @@ let private compilerOutput = VirtualWorkspace.src.App.``public``.js.repl.``.``
 
 let private metadataOutput = VirtualWorkspace.src.App.``public``.metadata.``.``
 
-let private workerSource = Workspace.src.Standalone.``.``
+let private workerSource = VirtualWorkspace.src.Standalone.``.``
 
 let private stampFile = Path.Combine(compilerOutput, ".assets")
 
@@ -69,12 +69,10 @@ let private copyInto
             Directory.CreateDirectory(Path.GetDirectoryName target) |> ignore
             File.Copy(file, target, true)
 
-/// The name an assembly is served and referenced under, from the file it was copied to.
 let assemblyName (file: string) =
     Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension file)
 
-/// Fable.Metadata.coreAssemblies lives inside the compiler and ships in no package, so every
-/// library set is told to reference what was copied here.
+/// Fable.Metadata.coreAssemblies lives inside the compiler and ships in no package.
 let coreAssemblies () =
     let assemblies =
         Directory.EnumerateFiles(metadataOutput, "*.dll" + AssemblySuffix)
@@ -92,34 +90,40 @@ let private clean (directory: string) =
     if Directory.Exists directory then
         Directory.Delete(directory, true)
 
-/// Copies the browser build of Fable and the assemblies it type-checks against into
-/// the assets Vite serves. Nothing is compiled: both come from npm.
 let run () =
     let versions = versions ()
 
-    // The precompile step adds to this directory, so it is rebuilt every time: what it added
-    // last time must not outlive the run that wanted it.
+    // The precompile step adds to this directory.
     clean metadataOutput
 
     copyInto
         metadataOutput
         Metadata.lib.``.``
         "*.dll"
-        // Its JavaScript is not served, so referencing it would type-check and then fail.
+        // Its JavaScript is not served.
         (fun name -> name <> "Fable.Repl.Lib.dll")
         (fun name -> name + AssemblySuffix)
 
-    if File.Exists stampFile && File.ReadAllText stampFile = versions.Stamp then
+    if
+        File.Exists stampFile
+        && File.ReadAllText stampFile = versions.Stamp
+        && Directory.Exists workerSource
+    then
         printfn $"Compiler assets are up to date ({versions.Stamp})"
     else
         printfn $"Copying compiler assets ({versions.Stamp})"
 
         clean compilerOutput
 
-        copyInto compilerOutput Standalone.dist.``.`` "*" (fun _ -> true) id
+        // EasyBuild.ShipIt would take fable-library's CHANGELOG.md for a project of this repository.
+        copyInto
+            compilerOutput
+            Standalone.dist.``.``
+            "*"
+            (fun name -> Path.GetExtension name <> ".md")
+            id
 
-        // Interfaces.fs is compiled into the app, so it has to come from the same release
-        // as the compiler bundle the worker loads.
+        // Interfaces.fs must come from the same release as the compiler bundle the worker loads.
         copyInto workerSource Standalone.src.``.`` "*.fs" (fun _ -> true) id
 
         File.WriteAllText(stampFile, versions.Stamp)

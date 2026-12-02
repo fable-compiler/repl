@@ -1,0 +1,53 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    font-family: system-ui, sans-serif;
+    background: #020617;
+    color: #e2e8f0;
+}
+
+.life {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: center;
+    padding: 1rem;
+}
+
+.life__controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.life__button {
+    padding: 0.4rem 0.9rem;
+    font: inherit;
+    font-weight: 600;
+    color: #e2e8f0;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.life__button:hover:not(:disabled) {
+    background: #334155;
+}
+
+.life__button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.life__board {
+    max-width: 100%;
+    border-radius: 0.5rem;
+    cursor: crosshair;
+}
+
+.life__status {
+    margin: 0;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+}

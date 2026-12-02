@@ -10,9 +10,6 @@ type Todo =
         Done: bool
     }
 
-// React.memo is how a component is declared without the Feliz compiler plugin, which the
-// browser cannot load. [<ReactComponent>] is the same thing with the plugin, and
-// React.memoRender is what hands it to the root.
 let todoList =
     React.memo (fun (_: unit) ->
         let items, setItems =
@@ -53,6 +50,9 @@ let todoList =
 
                 setDraft ""
 
+        let remove id =
+            items |> List.filter (fun item -> item.Id <> id) |> setItems
+
         let toggle id =
             items
             |> List.map (fun item ->
@@ -90,6 +90,14 @@ let todoList =
                                     prop.className "todo__text"
                                     prop.text item.Text
                                 ]
+
+                            Html.button
+                                [
+                                    prop.className "todo__remove"
+                                    prop.ariaLabel "Remove"
+                                    prop.onClick (fun _ -> remove item.Id)
+                                    prop.text "x"
+                                ]
                         ]
                 ]
 
@@ -121,6 +129,12 @@ let todoList =
                                                     (fun (text: string) ->
                                                         setDraft text
                                                     )
+                                                prop.onKeyDown (fun event ->
+                                                    if
+                                                        event.key = "Enter"
+                                                    then
+                                                        add ()
+                                                )
                                             ]
 
                                         Html.button

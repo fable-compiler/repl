@@ -1,11 +1,9 @@
-/* Block: code-editor - host for the CodeMirror instance. */
 .code-editor {
     flex: 1;
     min-height: 0;
     min-width: 0;
 }
 
-/* CodeMirror renders its own DOM, so these reach into its classes. */
 .code-editor .cm-editor {
     height: 100%;
     font-family: var(--font-mono);
@@ -27,8 +25,7 @@
     outline: none;
 }
 
-/* CodeMirror ships a light theme and applies it whatever the page theme is, so the
-   active line, its gutter cell and the selection are all restated here. */
+/* CodeMirror applies its light theme whatever the page theme is. */
 .code-editor .cm-activeLine {
     background: var(--tint-accent);
 }
@@ -65,8 +62,7 @@
     overflow: hidden;
 }
 
-/* Hover tooltips are dismissed on a mousemove that is not over them, so they have to be
-   hit-testable for the pointer to be able to reach them. */
+/* CodeMirror dismisses a hover tooltip on any mousemove outside it. */
 .code-editor .cm-tooltip-hover {
     pointer-events: auto;
 }
@@ -119,7 +115,7 @@
 .code-editor .cm-tooltip-autocomplete > ul > li {
     padding: var(--space-1) var(--space-3);
     font-family: var(--font-mono);
-    font-size: var(--text-xs);
+    font-size: var(--text-code);
     color: var(--ink);
 }
 
@@ -161,7 +157,7 @@
 
 .code-editor .cm-diagnostic {
     padding: 9px 11px;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     line-height: 1.5;
     white-space: pre-wrap;
 }
@@ -179,21 +175,21 @@
 .code-editor .cm-inline-warning::after {
     content: attr(data-message);
     margin-left: 3ch;
-    font-family: var(--font-sans);
-    font-size: var(--text-2xs);
-    opacity: 0.85;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
 }
 
 .code-editor .cm-inline-error::after {
     color: var(--danger);
+    background: var(--tint-danger);
 }
 
 .code-editor .cm-inline-warning::after {
     color: var(--warning);
+    background: var(--tint-warning);
 }
 
-/* CodeMirror's panels, fields and buttons ship their own look. These restate them in the
-   app's tokens, so they follow the theme along with everything else. */
+/* CodeMirror's panels, fields and buttons ship their own look. */
 .code-editor .cm-panels {
     background: var(--surface-2);
     color: var(--ink);

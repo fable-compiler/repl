@@ -1,6 +1,7 @@
 namespace REPL.State
 
 open Fable.Ripple
+open REPL.I18n
 
 open type Glutinum.Web.Exports
 
@@ -21,6 +22,12 @@ type Theme =
         | Light -> "light"
         | Dark -> "dark"
 
+    member this.Name =
+        match this with
+        | System -> Language.t.ThemeSystem
+        | Light -> Language.t.ThemeLight
+        | Dark -> Language.t.ThemeDark
+
 module Theme =
 
     let all =
@@ -39,7 +46,6 @@ module Theme =
 
     let private prefersDark = window.matchMedia "(prefers-color-scheme: dark)"
 
-    // The media query lives outside the reactive graph, so its answer is mirrored into it.
     let private systemIsDark = Var.create prefersDark.matches
 
     let private setting = Setting("theme", System, _.Id, ofId)

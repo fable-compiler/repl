@@ -1,4 +1,3 @@
-/* Block: target-option - a compilation target row, in the popover and in settings. */
 .target-option {
     display: flex;
     align-items: flex-start;

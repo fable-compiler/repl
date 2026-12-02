@@ -21,7 +21,6 @@
     border-bottom: var(--border-width) solid var(--line);
 }
 
-/* Section title inside a header: always first, never shrinks. */
 .panel__title {
     flex: none;
     font-size: var(--text-xs);
@@ -50,8 +49,7 @@
     min-width: var(--space-1);
 }
 
-/* As tall as the row it sits in, borders included, so the active tab covers the row's
-   bottom line and reads as one surface with the body. */
+/* Full row height, borders included, so the active tab covers the row's bottom border. */
 .panel__tab {
     flex: 0 1 auto;
     display: flex;

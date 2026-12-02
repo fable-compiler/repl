@@ -103,7 +103,6 @@
     height: 13px;
 }
 
-/* Shown in place of the icon while a compilation is running. */
 .button__spinner {
     display: none;
     width: 14px;

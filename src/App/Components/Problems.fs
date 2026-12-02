@@ -62,8 +62,6 @@ type Problems =
                 Html.text text
             ]
 
-    /// Shown above the rows when every one of them has the same cause: the name is in
-    /// another library set. One click is the whole fix, so the row carries the button.
     static member hint(message: string, action: string, onClick: unit -> unit) =
         Html.div
             [

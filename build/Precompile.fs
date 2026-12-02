@@ -23,39 +23,37 @@ let private publicRoot = VirtualWorkspace.src.App.``public``.``.``
 
 let private cacheRoot = Path.Combine(root, ".precompile")
 
-/// A library set the REPL can compile against, named after its directory under src/Repl.Lib.
-/// Only one is loaded at a time, so sets that declare the same types can both be offered.
+/// Only one preset is loaded at a time, so presets may declare the same types.
 let presets =
     Directory.EnumerateDirectories projectsRoot
     |> Seq.map Path.GetFileName
     |> Seq.sort
     |> Seq.toList
 
-/// The precompiled JavaScript imports the copy of fable-library it was built against. The
-/// compiler bundle ships the same one, so the imports are pointed at that instead.
+/// The compiler bundle ships the same fable-library the precompiled JavaScript imports.
 let private libraryImport =
     Regex @"(?:\.{1,2}/)+(?:fable_modules/)?fable-library-js[^/""]*/"
 
+/// Relative to the app's base URL, which the app prefixes at runtime.
 let private servedUrl (directory: string) =
-    "/" + Path.GetRelativePath(publicRoot, directory).Replace("\\", "/") + "/"
+    Path.GetRelativePath(publicRoot, directory).Replace("\\", "/") + "/"
+
+let private libraryOutput =
+    Path.Combine(VirtualWorkspace.src.App.``public``.js.repl.``.``, "fable-library-js")
 
 type private Paths =
     {
         Name: string
-        /// Holds the .fsproj and its obj directory.
         Directory: string
         Project: string
         Assets: string
-        /// Where `fable precompile` writes, which is also where the stamp lives.
         Cache: string
         Out: string
-        /// Holds precompiled_info.json and the assembly.
         Modules: string
         ServedJs: string
         ServedJsUrl: string
         ServedMetadata: string
         ServedMetadataUrl: string
-        /// What the worker is handed to load the set.
         Manifest: string
     }
 
@@ -117,8 +115,7 @@ let private property (file: string) (name: string) (element: JsonElement) =
     | true, value -> value
     | _ -> failwith $"%s{file} declares no %s{name}"
 
-/// One compiled source file: where Fable read it, the module it declares, and the
-/// JavaScript it produced, which is absent when the file compiled to nothing.
+/// OutPath may not exist when the file compiled to nothing.
 type private Compiled =
     {
         Source: string
@@ -131,8 +128,7 @@ type private Info =
         CompilerVersion: string
         Files: Compiled[]
         InlineExprHeaders: string[]
-        /// The packages whose F# sources went into the assembly, as the
-        /// "PackageId.Version" directory names Fable gave them.
+        /// "PackageId.Version" names of the packages whose sources went into the assembly.
         Packages: Set<string>
     }
 
@@ -221,16 +217,12 @@ let private readAssets (paths: Paths) =
             |> Seq.toArray
     }
 
-/// A plugin, or what a plugin is built on. Their only job is to be loaded into the compiler,
-/// which the browser cannot do. Referencing one makes the compiler emit nothing at all for a
-/// file that uses its attributes, without reporting an error.
+/// Referencing a plugin makes the compiler silently emit nothing for a file that uses its attributes.
 let private isPlugin (assembly: string) =
     assembly.EndsWith ".Plugin"
     || assembly.EndsWith "CompilerPlugins"
     || assembly = "Fable.AST"
 
-/// Whether the set adds anything a user could open from this package: either Fable merged
-/// its sources, or it carries a reference assembly that is served alongside the set.
 let private offers (core: Set<string>) (info: Info) (library: Library) =
     info.Packages.Contains(library.Name.Replace("/", "."))
     || library.Compile
@@ -243,16 +235,13 @@ let private offers (core: Set<string>) (info: Info) (library: Library) =
            && not (core.Contains assembly)
        )
 
-/// Everything the library is built against has to be referenced too, or the checker reports
-/// an internal error on the first use of a type it cannot resolve. What every set references
-/// is served once, so only what this one adds is copied.
+/// A missing transitive reference makes the checker report an internal error on first use.
 let private copyReferences (paths: Paths) (info: Info) (assets: Assets) =
     let core = CompilerAssets.coreAssemblies () |> Set.ofArray
 
     let libraries =
         assets.Libraries
-        // Referencing both the package and the precompiled assembly makes the member
-        // ambiguous, and F# picks the package, which carries no sources for Fable to compile.
+        // With both referenced, F# resolves members to the package, which has no sources for Fable.
         |> Array.filter (fun library ->
             not (info.Packages.Contains(library.Name.Replace("/", ".")))
         )
@@ -309,12 +298,14 @@ let private copyAssets (paths: Paths) (info: Info) (assets: Assets) =
             let target = Path.Combine(paths.ServedJs, relative)
             Directory.CreateDirectory(Path.GetDirectoryName target) |> ignore
 
+            let library =
+                Path
+                    .GetRelativePath(Path.GetDirectoryName target, libraryOutput)
+                    .Replace("\\", "/")
+
             File.WriteAllText(
                 target,
-                libraryImport.Replace(
-                    File.ReadAllText file,
-                    "/js/repl/fable-library-js/"
-                )
+                libraryImport.Replace(File.ReadAllText file, library + "/")
             )
 
     let inlineExprs = Path.Combine(paths.Modules, "inline_exprs")
@@ -332,7 +323,6 @@ let private copyAssets (paths: Paths) (info: Info) (assets: Assets) =
             Directory.CreateDirectory(Path.GetDirectoryName target) |> ignore
             File.Copy(chunk, target, true)
 
-    // The checker reads it alongside the other references.
     File.Copy(
         Path.Combine(paths.Modules, "Fable.Precompiled.dll"),
         Path.Combine(
@@ -344,8 +334,6 @@ let private copyAssets (paths: Paths) (info: Info) (assets: Assets) =
 
     copyReferences paths info assets
 
-/// What the set offers, which is every package a user can open from. The project the set is
-/// built from is not a package, so it is not one of them.
 let private packagesOf (info: Info) (assets: Assets) =
     let core = CompilerAssets.coreAssemblies () |> Set.ofArray
 
@@ -363,8 +351,7 @@ let private packagesOf (info: Info) (assets: Assets) =
     )
     |> Array.sortBy Array.head
 
-/// Every name the set defines that could appear in an "is not defined" diagnostic: each
-/// namespace, each of its segments, and every top-level type and module.
+/// Names an "is not defined" diagnostic could quote.
 let private namesOf (paths: Paths) =
     let assembly = Path.Combine(paths.Modules, "Fable.Precompiled.dll")
     use stream = File.OpenRead assembly
@@ -372,8 +359,7 @@ let private namesOf (paths: Paths) =
     let metadata = reader.GetMetadataReader()
     let names = System.Collections.Generic.HashSet<string>()
 
-    // Compiler-generated names: closures carry @, anonymous records are <>f__AnonymousType,
-    // and neither can be written in source, so neither can go missing from it.
+    // Compiler-generated names, which cannot be written in source.
     let generated =
         [|
             "@"
@@ -423,17 +409,12 @@ let private namesOf (paths: Paths) =
 
     names |> Seq.sort |> Seq.toArray
 
-/// Everything the worker is handed to load the set: where each assembly it references is
-/// served, where each precompiled source file went, and the inline member bodies, which F#
-/// keeps out of the assembly.
 let private writeManifest (paths: Paths) (info: Info) =
     let files =
         info.Files
-        // Fable records an output path for every source, including ones it emitted nothing
-        // for. Publishing those would assert URLs that are not served.
+        // Fable records an output path even for sources it emitted nothing for.
         |> Array.filter (fun file -> File.Exists file.OutPath)
-        // Shaped as the app's Precompiled record is at runtime: field names as declared, and
-        // a tuple as an array.
+        // Fable represents the Precompiled.Files tuples as arrays at runtime.
         |> Array.map (fun file ->
             [|
                 file.Source
@@ -509,8 +490,7 @@ let private runOne (fableVersion: string) (preset: string) =
         run fableVersion paths
         File.WriteAllText(stampFile, stamp)
 
-    // Copied every time: the asset step cleans the directories it owns, so a skipped
-    // precompile still has to put its output back.
+    // CompilerAssets.run cleans the served metadata directory on every run.
     let info = readInfo paths
     let assets = readAssets paths
 
@@ -526,15 +506,12 @@ let private runOne (fableVersion: string) (preset: string) =
         Names = namesOf paths
     |}
 
-/// Compiles each library set once so the REPL can offer it, and says where everything went.
 let runIfNeeded () =
     let versions = CompilerAssets.versions ()
 
     if List.isEmpty presets then
         failwith $"%s{projectsRoot} holds no library set to precompile"
 
-    // Owned whole: a set that is no longer built must not leave its output or its manifest
-    // behind for the app to load.
     for directory in
         [
             outputRoot

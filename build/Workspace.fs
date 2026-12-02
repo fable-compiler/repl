@@ -7,8 +7,7 @@ let root = __SOURCE_DIRECTORY__ + "/../"
 
 type Workspace = AbsoluteFileSystem<root>
 
-/// Paths that are generated or installed, so they are not always on disk when the build
-/// project is compiled.
+/// Paths that may not exist yet when the build project is compiled.
 type VirtualWorkspace =
     VirtualFileSystem<
         root,
@@ -23,6 +22,7 @@ node_modules/
             dist/
             src/
 src/
+    Standalone/
     App/
         fableBuild/
         public/
