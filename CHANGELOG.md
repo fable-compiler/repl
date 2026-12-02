@@ -1,5 +1,5 @@
 ---
-last_commit_released: 3026734c4db42070d3f96f840a3464a795d0a6ec
+last_commit_released: 6f241a8278cef62fa6431f2a0cd0285981e01507
 name: Fable REPL
 updaters:
   - regex:
@@ -13,6 +13,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## 5.0.1 - 2026-12-02
+
+### 🐞 Bug Fixes
+
+* Drop the empty full name row from local value tooltips ([6f241a8](https://github.com/fable-compiler/repl/commit/6f241a8278cef62fa6431f2a0cd0285981e01507))
+
+<strong><small>[View changes on Github](https://github.com/fable-compiler/repl/compare/3026734c4db42070d3f96f840a3464a795d0a6ec..6f241a8278cef62fa6431f2a0cd0285981e01507)</small></strong>
 
 ## 5.0.0 - 2026-12-02
 
