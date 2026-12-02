@@ -42,7 +42,8 @@ let private appendTagged
     (className: string)
     (runs: Protocol.TaggedText[])
     =
-    if not (Array.isEmpty runs) then
+    // Locals come with a Remarks entry that holds no text.
+    if runs |> Array.exists (fun run -> run.Text.Trim() <> "") then
         let row = document.createElement "div"
         row.className <- className
 
