@@ -1,6 +1,6 @@
 ---
+last_commit_released: 3026734c4db42070d3f96f840a3464a795d0a6ec
 name: Fable REPL
-last_commit_released: 164d029
 updaters:
   - regex:
       file: src/App/Version.fs
@@ -13,6 +13,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## 5.0.0 - 2026-12-02
+
+### 🏗️ Breaking changes
+
+* Full rework of the REPL (#245) ([89f6654](https://github.com/fable-compiler/repl/commit/89f66546148005ac2790c2592b62c007f8049742))
+
+<strong><small>[View changes on Github](https://github.com/fable-compiler/repl/compare/164d029..3026734c4db42070d3f96f840a3464a795d0a6ec)</small></strong>
 
 ## 4.3.0
 
