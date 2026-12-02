@@ -101,6 +101,8 @@ let private run (fableVersion: string) (paths: Paths) =
         CmdLine.empty
         |> CmdLine.append "dnx"
         |> CmdLine.append $"fable@%s{fableVersion}"
+        // CI has no terminal to confirm the first download of this version.
+        |> CmdLine.append "--yes"
         // Without the separator dnx reads Fable's flags as its own.
         |> CmdLine.append "--"
         |> CmdLine.append "precompile"
