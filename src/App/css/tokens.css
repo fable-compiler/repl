@@ -30,14 +30,15 @@
     --rule-on-brand: rgba(255, 255, 255, 0.7);
 
     /* syntax */
-    --syntax-keyword: var(--accent);
-    --syntax-string: #a65a17;
-    --syntax-number: #8a3fa0;
-    --syntax-comment: #5c6b7d;
-    --syntax-type: #0d7a6d;
-    --syntax-function: #4b4fc9;
-    --syntax-value: #294a7a;
-    --syntax-property: #1f6b45;
+    --syntax-keyword: #8839ef;
+    --syntax-string: #157e00;
+    --syntax-number: #ca3000;
+    --syntax-comment: #686b7e;
+    --syntax-type: #a55800;
+    --syntax-union-case: #00787f;
+    --syntax-function: #1961f0;
+    --syntax-value: #cd2a3f;
+    --syntax-property: #ae3f94;
 
     /* tinted fills */
     --tint-accent: color-mix(in oklab, var(--accent) 9%, transparent);
@@ -143,14 +144,15 @@
     --focus-ring-on-brand: #ffffff;
     --rule-on-brand: rgba(255, 255, 255, 0.7);
 
-    --syntax-keyword: var(--accent);
-    --syntax-string: #e0b982;
-    --syntax-number: #dda6ea;
-    --syntax-comment: #8695a9;
-    --syntax-type: #6fd3c4;
-    --syntax-function: #aab0ff;
-    --syntax-value: #9fc1ff;
-    --syntax-property: #8fd4a6;
+    --syntax-keyword: #cba6f7;
+    --syntax-string: #a6e3a1;
+    --syntax-number: #fab387;
+    --syntax-comment: #9399b2;
+    --syntax-type: #f9e2af;
+    --syntax-union-case: #94e2d5;
+    --syntax-function: #89b4fa;
+    --syntax-value: #eba0ac;
+    --syntax-property: #f5c2e7;
 
     --shadow-panel:
         0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 30px -16px rgba(0, 0, 0, 0.6);

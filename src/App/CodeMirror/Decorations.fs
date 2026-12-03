@@ -114,8 +114,8 @@ let private semanticClass (name: string) =
     | "disposableType"
     | "typeArgument"
     | "constructorForReferenceType"
-    | "constructorForValueType"
-    | "unionCase" -> c.``cm-semantic-type``
+    | "constructorForValueType" -> c.``cm-semantic-type``
+    | "unionCase" -> c.``cm-semantic-union-case``
     | "module"
     | "namespace" -> c.``cm-semantic-module``
     | "function"
@@ -142,29 +142,62 @@ let private semanticClass (name: string) =
         $"{c.``cm-semantic-property``} {c.``cm-semantic-mutable``}"
     | _ -> ""
 
+/// FCS ranges a qualified name like `System.Math.PI` as a whole, overlapping the ranges it gives
+/// the qualifiers.
+let private ownStart
+    (state: CodemirrorState.EditorState)
+    (ranges: (int * int)[])
+    (from: int, until: int)
+    =
+    let afterQualifiers =
+        ranges
+        |> Array.filter (fun (innerFrom, innerUntil) ->
+            innerFrom >= from
+            && innerUntil <= until
+            && (innerFrom, innerUntil) <> (from, until)
+        )
+        |> Array.fold (fun start (_, innerUntil) -> max start innerUntil) from
+
+    if
+        afterQualifiers > from
+        && afterQualifiers < until
+        && state.doc.sliceString (
+            float afterQualifiers,
+            float (afterQualifiers + 1)
+        ) = "."
+    then
+        afterQualifiers + 1
+    else
+        afterQualifiers
+
 let private semanticMarks (state: CodemirrorState.EditorState) =
-    REPL.State.Compiler.classification.Peek()
-    |> Array.choose (fun item ->
-        match semanticClass item.Class with
-        | "" -> None
-        | className ->
-            let from, until =
-                toRange
-                    state
-                    (item.StartLine, item.StartColumn)
-                    (item.EndLine, item.EndColumn)
+    let items =
+        REPL.State.Compiler.classification.Peek()
+        |> Array.map (fun item ->
+            toRange
+                state
+                (item.StartLine, item.StartColumn)
+                (item.EndLine, item.EndColumn),
+            semanticClass item.Class
+        )
 
-            if until > from then
-                let decoration =
-                    CodemirrorView.Decoration.mark (
-                        CodemirrorView.MarkDecorationSpec.Create(
-                            ``class`` = className
-                        )
+    let ranges = items |> Array.map fst
+
+    items
+    |> Array.choose (fun ((from, until), className) ->
+        let from = ownStart state ranges (from, until)
+
+        if className <> "" && until > from then
+            let decoration =
+                CodemirrorView.Decoration.mark (
+                    CodemirrorView.MarkDecorationSpec.Create(
+                        ``class`` = className
                     )
+                )
 
-                Some(decoration.range (float from, float until) |> asRange)
-            else
-                None
+            Some(decoration.range (float from, float until) |> asRange)
+        else
+            None
     )
     |> decorationSet
 

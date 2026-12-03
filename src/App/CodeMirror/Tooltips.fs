@@ -28,6 +28,20 @@ let private classOfTag (tag: string) =
     | "namespace"
     | "typeParameter"
     | "unknownType" -> c.``code__token--type``
+    | "unionCase"
+    | "activePatternCase" -> c.``code__token--union-case``
+    | "field"
+    | "recordField"
+    | "property"
+    | "event" -> c.``code__token--property``
+    | "function"
+    | "method"
+    | "member"
+    | "moduleBinding" -> c.``code__token--function``
+    | "parameter"
+    | "local" -> c.``code__token--value``
+    | "operator"
+    | "punctuation" -> c.``code__token--punctuation``
     | _ -> ""
 
 let private append (parent: HTMLElement) (className: string) (text: string) =

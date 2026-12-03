@@ -79,6 +79,9 @@
 .code-editor .cm-semantic-type {
     color: var(--syntax-type);
 }
+.code-editor .cm-semantic-union-case {
+    color: var(--syntax-union-case);
+}
 .code-editor .cm-semantic-module {
     color: var(--syntax-type);
 }

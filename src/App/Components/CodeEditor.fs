@@ -124,7 +124,9 @@ type CodeEditor =
                 REPL.CodeMirror.Navigation.keymap (fun () -> indentSize.Peek())
                 CodemirrorLint.Exports.lintGutter ()
                 REPL.CodeMirror.Decorations.inlineDiagnostics
-                REPL.CodeMirror.Decorations.semanticField.extension
+                CodemirrorState.Exports.Prec.highest (
+                    REPL.CodeMirror.Decorations.semanticField.extension
+                )
                 REPL.CodeMirror.Navigation.goToDefinitionOnModClick
                 REPL.Components.EditorMenu.opener
                 REPL.CodeMirror.Tooltips.hover

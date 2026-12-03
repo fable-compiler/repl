@@ -18,3 +18,18 @@
 .code__token--type {
     color: var(--syntax-type);
 }
+.code__token--union-case {
+    color: var(--syntax-union-case);
+}
+.code__token--property {
+    color: var(--syntax-property);
+}
+.code__token--function {
+    color: var(--syntax-function);
+}
+.code__token--value {
+    color: var(--syntax-value);
+}
+.code__token--punctuation {
+    color: var(--ink-2);
+}
