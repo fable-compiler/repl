@@ -60,7 +60,7 @@
     --text-2xs: 0.625rem; /* 10px  - pills, badges */
     --text-xs: 0.75rem; /* 12px  - helper text, meta */
     --text-sm: 0.781rem; /* 12.5px - UI default */
-    --text-code: 0.781rem; /* 12.5px - editor */
+    --text-code: 0.813rem; /* 13px  - editor, replaced by the font size setting */
     --text-md: 0.813rem; /* 13px  - buttons */
     --text-lg: 0.938rem; /* 15px  - dialog titles */
     --text-xl: 1.188rem; /* 19px  - wordmark */

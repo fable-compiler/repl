@@ -30,6 +30,18 @@ let mutable private current: CodemirrorView.EditorView option = None
 let private indentation (size: int) =
     [ indentUnit.``of`` (String.replicate size " ") ]
 
+/// CodeMirror does not notice a font size changed through CSS.
+let private remeasureOnFontSize =
+    {
+        Extension = unbox (ResizeArray())
+        Follow =
+            fun view ->
+                Signal.autorun (fun () ->
+                    REPL.State.Settings.fontSize.Signal.Value |> ignore
+                    view.requestMeasure ()
+                )
+    }
+
 let private surface
     (classes: string list)
     (text: Signal<string>)
@@ -43,6 +55,7 @@ let private surface
             (fun isDark ->
                 [ CodemirrorView.EditorView.darkTheme.``of`` isDark ]
             )
+        :: remeasureOnFontSize
         :: followed
 
     Html.div

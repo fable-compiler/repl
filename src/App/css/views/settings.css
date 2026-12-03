@@ -101,9 +101,8 @@
 /* Aligns with .settings__flag text column, past the 32px switch gutter. */
 .settings__choice {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: var(--space-4);
+    justify-items: start;
+    gap: var(--space-2);
     padding: var(--space-2) var(--space-2) var(--space-2)
         calc(32px + var(--space-4) + var(--space-2));
 }

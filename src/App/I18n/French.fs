@@ -59,6 +59,8 @@ let strings: Strings =
             "Affiche les messages du compilateur sous la ligne concernée."
         Indentation = "Indentation"
         IndentationHelp = "Nombre d'espaces insérés par Tab."
+        FontSize = "Taille du texte"
+        FontSizeHelp = "Taille du texte du code, en pixels."
         ResetHeading = "Réinitialisation"
         RestoreDefaults = "Rétablir les valeurs par défaut"
         RestoreDefaultsNote =

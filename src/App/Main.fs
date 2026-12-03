@@ -35,6 +35,7 @@ Signal.autorun (fun () ->
 )
 
 Theme.start ()
+Store.applyFontSize ()
 
 /// Compiler.compile is dropped while the compiler is still starting.
 let mutable private hasRun = false

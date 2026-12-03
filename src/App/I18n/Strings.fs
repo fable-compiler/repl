@@ -44,6 +44,8 @@ type Strings =
         InlineDiagnosticsHelp: string
         Indentation: string
         IndentationHelp: string
+        FontSize: string
+        FontSizeHelp: string
         ResetHeading: string
         RestoreDefaults: string
         RestoreDefaultsNote: string

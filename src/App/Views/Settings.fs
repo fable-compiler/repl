@@ -205,6 +205,32 @@ type Settings =
                                 )
                             )
                         )
+
+                        Settings.choice (
+                            Language.t.FontSize,
+                            Language.t.FontSizeHelp,
+                            [
+                                12
+                                13
+                                14
+                                16
+                                18
+                                20
+                            ]
+                            |> List.map (fun size ->
+                                let isActive =
+                                    Store.fontSize.Signal
+                                    |> Signal.map (fun current ->
+                                        current = size
+                                    )
+
+                                Settings.option (
+                                    string size,
+                                    isActive,
+                                    fun () -> Store.fontSize.Set size
+                                )
+                            )
+                        )
                     ]
                 )
 

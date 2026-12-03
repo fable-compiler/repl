@@ -49,6 +49,8 @@ let strings: Strings =
             "Компилятор хабарламаларын қате жолдың астында көрсету."
         Indentation = "Шегініс"
         IndentationHelp = "Tab қоятын бос орын саны."
+        FontSize = "Қаріп өлшемі"
+        FontSizeHelp = "Код мәтінінің өлшемі, пиксельмен."
         ResetHeading = "Қалпына келтіру"
         RestoreDefaults = "Әдепкі мәндерді қайтару"
         RestoreDefaultsNote =

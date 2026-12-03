@@ -48,6 +48,8 @@ let strings: Strings =
             "Показувати повідомлення компілятора під рядком з проблемою."
         Indentation = "Відступ"
         IndentationHelp = "Кількість пробілів, які вставляє Tab."
+        FontSize = "Розмір шрифту"
+        FontSizeHelp = "Розмір тексту коду в пікселях."
         ResetHeading = "Скидання"
         RestoreDefaults = "Відновити типові"
         RestoreDefaultsNote =

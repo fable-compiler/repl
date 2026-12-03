@@ -55,6 +55,8 @@ let strings: Strings =
             "Show compiler messages under the offending line."
         Indentation = "Indentation"
         IndentationHelp = "Number of spaces inserted by Tab."
+        FontSize = "Font size"
+        FontSizeHelp = "Size of the code text, in pixels."
         ResetHeading = "Reset"
         RestoreDefaults = "Restore defaults"
         RestoreDefaultsNote =
