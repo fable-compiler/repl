@@ -1,5 +1,5 @@
 ---
-last_commit_released: 6f241a8278cef62fa6431f2a0cd0285981e01507
+last_commit_released: 1ae665273019a6fc0456e9adfea355879a8d2fd0
 name: Fable REPL
 updaters:
   - regex:
@@ -13,6 +13,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## 5.1.0 - 2026-12-03
+
+### 🚀 Features
+
+* Rework syntax colors with the Catppuccin palette ([8296df2](https://github.com/fable-compiler/repl/commit/8296df2331393e7c232a978f4374ddd1bc885046))
+* Add an editor font size setting ([1ae6652](https://github.com/fable-compiler/repl/commit/1ae665273019a6fc0456e9adfea355879a8d2fd0))
+
+<strong><small>[View changes on Github](https://github.com/fable-compiler/repl/compare/6f241a8278cef62fa6431f2a0cd0285981e01507..1ae665273019a6fc0456e9adfea355879a8d2fd0)</small></strong>
 
 ## 5.0.1 - 2026-12-02
 
