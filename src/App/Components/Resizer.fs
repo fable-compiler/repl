@@ -21,7 +21,6 @@ let private resizer
     (ratioOf: PointerEvent -> DOMRect -> float)
     (target: Setting<float>)
     =
-    let initial = target.Value
     let mutable isDragging = false
 
     let gripOf (ev: PointerEvent) = ev.currentTarget.Value :?> HTMLElement
@@ -52,7 +51,7 @@ let private resizer
             on.pointerUp stop
             on.pointerCancel stop
 
-            on.dblClick (fun _ -> target.Set initial)
+            on.dblClick (fun _ -> target.Reset())
         ]
 
 let grip
