@@ -24,13 +24,13 @@ type Output =
     /// Without allow-same-origin the page has an opaque origin, so its imports are CORS requests.
     /// Chrome intermittently leaves a reused sandboxed frame blank, so every page gets a new one.
     static member frame(page: Signal<string>) =
-        Html.dynamic (fun () ->
+        Html.switch page (fun page ->
             Html.iframe
                 [
                     attr.className c.output__frame
                     attr.title Language.t.LivePreview
                     attr.sandbox "allow-scripts allow-modals allow-forms allow-popups"
-                    attr.srcdoc page.Value
+                    attr.srcdoc page
                 ]
         )
 

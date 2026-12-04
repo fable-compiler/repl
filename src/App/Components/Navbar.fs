@@ -49,7 +49,7 @@ type Navbar =
                 attr.className c.navbar__version
 
                 isLoading
-                |> optionally (fun isLoading ->
+                |> Html.ofOption (fun isLoading ->
                     attr.toggleClass (
                         c.``navbar__version--loading``,
                         isLoading
@@ -57,7 +57,7 @@ type Navbar =
                 )
 
                 hasFailed
-                |> optionally (fun hasFailed ->
+                |> Html.ofOption (fun hasFailed ->
                     attr.toggleClass (c.``navbar__version--failed``, hasFailed)
                 )
 
@@ -166,29 +166,11 @@ type Navbar =
                 attr.aria ("haspopup", "menu")
                 attr.aria ("controls", controls)
 
-                attr.custom (
-                    "aria-busy",
-                    isLoading
-                    |> Signal.map (fun isLoading ->
-                        if isLoading then
-                            "true"
-                        else
-                            "false"
-                    )
-                )
+                attr.aria ("busy", isLoading)
 
-                attr.custom (
-                    "aria-expanded",
-                    isOpen
-                    |> Signal.map (fun isOpen ->
-                        if isOpen then
-                            "true"
-                        else
-                            "false"
-                    )
-                )
+                attr.aria ("expanded", isOpen)
 
-                onClick |> optionally on.click
+                onClick |> Html.ofOption on.click
 
                 Html.span
                     [
@@ -197,7 +179,7 @@ type Navbar =
                     ]
 
                 isRunnable
-                |> optionally (fun isRunnable ->
+                |> Html.ofOption (fun isRunnable ->
                     Html.span
                         [
                             attr.className c.navbar__dot

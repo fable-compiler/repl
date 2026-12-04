@@ -47,7 +47,7 @@ type Problems =
                     ]
                 attr.toggleClass (c.``problems__filter--active``, isActive)
 
-                onClick |> optionally on.click
+                onClick |> Html.ofOption on.click
 
                 Html.text text
             ]
@@ -57,7 +57,7 @@ type Problems =
             [
                 attr.className c.problems__clear
 
-                onClick |> optionally on.click
+                onClick |> Html.ofOption on.click
 
                 Html.text text
             ]
@@ -110,13 +110,13 @@ type Problems =
                 )
 
                 onClick
-                |> optionally (fun onClick -> on.click (fun _ -> onClick ()))
+                |> Html.ofOption (fun onClick -> on.click (fun _ -> onClick ()))
 
                 Html.span [ attr.className c.problems__dot ]
 
                 code
                 |> Option.filter (fun code -> code <> "")
-                |> optionally (fun code ->
+                |> Html.ofOption (fun code ->
                     Html.span
                         [
                             attr.className c.problems__code

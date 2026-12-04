@@ -74,7 +74,7 @@ let view =
     Panel.panel (
         c.editor,
         [
-            attr.cssVar ("--problems-height", problemsHeight)
+            attr.styleProperty ("--problems-height", problemsHeight)
 
             Panel.tabs
                 [
@@ -130,7 +130,7 @@ let view =
 
             Html.dynamic (fun () ->
                 shareNotice.Value
-                |> optionally (fun notice ->
+                |> Html.ofOption (fun notice ->
                     Problems.hint (
                         notice,
                         Language.t.Dismiss,

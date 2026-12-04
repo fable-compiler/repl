@@ -73,9 +73,9 @@
         <Compile Include="Main.fs" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Fable.Ripple" Version="1.0.0-beta.8" />
-        <PackageReference Include="Fable.Ripple.Dom" Version="1.0.0-beta.10" />
-        <PackageReference Include="Fable.Ripple.Plugin" Version="1.0.0" />
+        <PackageReference Include="Fable.Ripple" Version="1.0.0-beta.9" />
+        <PackageReference Include="Fable.Ripple.Dom" Version="1.0.0-beta.12" />
+        <PackageReference Include="Fable.Ripple.Plugin" Version="1.0.0-beta.3" />
         <PackageReference Include="Glutinum.Codemirror" Version="0.4.0" />
         <PackageReference Include="Glutinum.CodemirrorCommands" Version="0.2.0" />
         <PackageReference Include="Glutinum.CodemirrorLanguage" Version="0.1.0" />

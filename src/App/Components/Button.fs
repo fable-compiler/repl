@@ -126,7 +126,7 @@ type Button =
                 Html.text text
 
                 shortcut
-                |> optionally (fun shortcut ->
+                |> Html.ofOption (fun shortcut ->
                     Html.kbd
                         [
                             attr.className c.button__shortcut

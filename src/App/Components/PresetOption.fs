@@ -13,24 +13,15 @@ type PresetOption =
             isActive: Signal<bool>,
             onClick,
             role: string,
-            checkedAttribute: string
+            state: string
         )
         =
-        let flag =
-            isActive
-            |> Signal.map (fun isActive ->
-                if isActive then
-                    "true"
-                else
-                    "false"
-            )
-
         Html.button
             [
                 attr.className c.``preset-option``
                 attr.toggleClass (c.``preset-option--active``, isActive)
                 attr.role role
-                attr.custom (checkedAttribute, flag)
+                attr.aria (state, isActive)
 
                 on.click (fun _ -> onClick preset)
 
@@ -53,8 +44,8 @@ type PresetOption =
             isActive,
             onClick,
             "menuitemradio",
-            "aria-checked"
+            "checked"
         )
 
     static member pressable(preset: Preset, isActive: Signal<bool>, onClick) =
-        PresetOption.row (preset, isActive, onClick, "button", "aria-pressed")
+        PresetOption.row (preset, isActive, onClick, "button", "pressed")

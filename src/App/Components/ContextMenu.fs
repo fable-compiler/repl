@@ -42,8 +42,8 @@ type ContextMenu =
                     // Keeps the editor focused, so the selection is still there to act on.
                     on.event ("mousedown", fun event -> event.preventDefault ())
 
-                    run |> optionally (fun _ -> attr.ref collect)
-                    run |> optionally (fun run -> on.click (fun _ -> run ()))
+                    run |> Html.ofOption (fun _ -> attr.ref collect)
+                    run |> Html.ofOption (fun run -> on.click (fun _ -> run ()))
 
                     Html.span [ Html.text label ]
 
@@ -74,26 +74,19 @@ type ContextMenu =
                 attr.styleProperty ("left", $"%f{x}px")
                 attr.styleProperty ("top", $"%f{y}px")
 
-                attr.ref (fun (el: HTMLElement) ->
-                    // The element is not in the document yet when the ref runs.
-                    window.setTimeout (
-                        (fun () ->
-                            let box = el.getBoundingClientRect ()
-                            let margin = 8.
+                attr.onMount (fun el ->
+                    let box = el.getBoundingClientRect ()
+                    let margin = 8.
 
-                            if box.right > window.innerWidth - margin then
-                                el.style.left <-
-                                    $"%f{window.innerWidth - box.width - margin}px"
+                    if box.right > window.innerWidth - margin then
+                        el.style.left <-
+                            $"%f{window.innerWidth - box.width - margin}px"
 
-                            if box.bottom > window.innerHeight - margin then
-                                el.style.top <-
-                                    $"%f{window.innerHeight - box.height - margin}px"
+                    if box.bottom > window.innerHeight - margin then
+                        el.style.top <-
+                            $"%f{window.innerHeight - box.height - margin}px"
 
-                            focusAt 0
-                        ),
-                        0
-                    )
-                    |> ignore
+                    focusAt 0
                 )
 
                 // Tab and a click move focus too, and the arrows carry on from wherever it went.

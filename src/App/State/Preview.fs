@@ -18,9 +18,8 @@ type LogEntry =
 
 module Preview =
 
-    let private entries = Var.create List.empty<LogEntry>
-    /// Every show reloads the frame, even with the same page.
-    let private document = Var.createWith (fun _ _ -> false) ""
+    let private entries = Var.createRef List.empty<LogEntry>
+    let private document = Var.create ""
 
     let log: Signal<LogEntry list> = entries
     let page: Signal<string> = document
@@ -111,8 +110,13 @@ module Preview =
 
         let index = page.LastIndexOf "</body>"
 
-        document.Set(
+        let next =
             page.Substring(0, index) + injected + page.Substring(index + 7)
+
+        // Every show reloads the frame, even with the same page.
+        Signal.batch (fun () ->
+            document.Set next
+            document.Notify()
         )
 
     let reset () =

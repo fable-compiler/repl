@@ -21,18 +21,9 @@ type Examples =
             [
                 attr.className c.examples__toggle
 
-                attr.custom (
-                    "aria-expanded",
-                    isOpen
-                    |> Signal.map (fun isOpen ->
-                        if isOpen then
-                            "true"
-                        else
-                            "false"
-                    )
-                )
+                attr.aria ("expanded", isOpen)
 
-                onClick |> optionally on.click
+                onClick |> Html.ofOption on.click
 
                 Html.span
                     [
@@ -74,7 +65,7 @@ type Examples =
                 attr.className c.examples__item
                 attr.toggleClass (c.``examples__item--active``, isActive)
 
-                onClick |> optionally on.click
+                onClick |> Html.ofOption on.click
 
                 Html.span
                     [

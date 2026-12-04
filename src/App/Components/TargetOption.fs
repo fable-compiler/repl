@@ -23,19 +23,10 @@ type TargetOption =
                 attr.toggleClass (c.``target-option--active``, isActive)
                 attr.role "menuitemradio"
 
-                attr.custom (
-                    "aria-checked",
-                    isActive
-                    |> Signal.map (fun isActive ->
-                        if isActive then
-                            "true"
-                        else
-                            "false"
-                    )
-                )
+                attr.aria ("checked", isActive)
 
                 onClick
-                |> optionally (fun onClick ->
+                |> Html.ofOption (fun onClick ->
                     on.click (fun _ -> onClick target)
                 )
 

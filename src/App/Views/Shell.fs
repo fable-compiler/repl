@@ -14,12 +14,12 @@ let private workspace () =
         [
             attr.className c.app__main
 
-            attr.cssVar (
+            attr.styleProperty (
                 "--split-left",
                 Layout.editorSplit.Signal |> Signal.map (fun left -> $"%.4f{left}")
             )
 
-            attr.cssVar (
+            attr.styleProperty (
                 "--split-right",
                 Layout.editorSplit.Signal
                 |> Signal.map (fun left -> $"%.4f{1. - left}")
@@ -50,7 +50,7 @@ let private workspace () =
                             c.``app__column--output``
                         ]
 
-                    attr.cssVar (
+                    attr.styleProperty (
                         "--output-basis",
                         Layout.outputSplit.Signal |> Signal.map percent
                     )

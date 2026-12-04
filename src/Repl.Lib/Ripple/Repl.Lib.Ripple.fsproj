@@ -6,8 +6,8 @@
         <Compile Include="Library.fs" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Fable.Ripple" Version="1.0.0-beta.8" />
-        <PackageReference Include="Fable.Ripple.Dom" Version="1.0.0-beta.10" />
+        <PackageReference Include="Fable.Ripple" Version="1.0.0-beta.9" />
+        <PackageReference Include="Fable.Ripple.Dom" Version="1.0.0-beta.12" />
         <PackageReference Include="Glutinum.Web" Version="1.0.0-beta.11" />
         <PackageReference Include="Fable.Promise" Version="3.2.1" />
         <PackageReference Include="Thoth.Json.Core" Version="0.10.0" />

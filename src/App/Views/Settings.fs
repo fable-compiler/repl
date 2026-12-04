@@ -41,7 +41,7 @@ type Settings =
                         attr.checked' isOn
 
                         onToggle
-                        |> optionally (fun onToggle ->
+                        |> Html.ofOption (fun onToggle ->
                             on.checkedChange (fun _ -> onToggle ())
                         )
                     ]
@@ -63,7 +63,7 @@ type Settings =
                             ]
 
                         cli
-                        |> optionally (fun cli ->
+                        |> Html.ofOption (fun cli ->
                             Html.code
                                 [
                                     attr.className c.``settings__flag-cli``

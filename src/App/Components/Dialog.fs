@@ -11,7 +11,7 @@ type Dialog =
             [
                 attr.className c.dialog__scrim
 
-                onClick |> optionally on.click
+                onClick |> Html.ofOption on.click
 
                 Html.fragment children
             ]
@@ -26,16 +26,9 @@ type Dialog =
                 attr.aria ("modal", "true")
                 attr.aria ("label", label)
 
-                attr.ref (fun (el: HTMLElement) ->
-                    // The element is not in the document yet when the ref runs.
-                    window.setTimeout (
-                        (fun () ->
-                            el.querySelector<HTMLElement> $".{c.dialog__close}"
-                            |> Option.iter (fun close -> close.focus ())
-                        ),
-                        0
-                    )
-                    |> ignore
+                attr.onMount (fun el ->
+                    el.querySelector<HTMLElement> $".{c.dialog__close}"
+                    |> Option.iter (fun close -> close.focus ())
                 )
 
                 Html.fragment children
@@ -57,7 +50,7 @@ type Dialog =
                         attr.className c.dialog__close
 
                         onClose
-                        |> optionally (fun onClose ->
+                        |> Html.ofOption (fun onClose ->
                             on.click (fun _ -> onClose ())
                         )
 

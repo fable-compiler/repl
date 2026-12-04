@@ -5,15 +5,6 @@ open Fable.Ripple.Dom
 open Glutinum.Web
 open REPL.State
 
-type attr with
-
-    static member cssVar(name: string, value: Signal<string>) =
-        attr.ref (fun (el: HTMLElement) ->
-            let style = el.style
-
-            Signal.autorun (fun () -> style.setProperty (name, Some value.Value))
-        )
-
 let percent (ratio: float) = $"%.4f{ratio * 100.}%%"
 
 let private resizer

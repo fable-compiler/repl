@@ -72,7 +72,7 @@ let row (item: Todo) =
             Html.button
                 [
                     attr.className "todo__remove"
-                    attr.custom ("aria-label", "Remove")
+                    attr.aria ("label", "Remove")
                     on.click (fun _ -> remove item.Id)
                     Html.text "x"
                 ]

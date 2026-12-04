@@ -28,7 +28,7 @@ type TargetMenu =
             [
                 attr.className c.``target-menu__scrim``
 
-                onClick |> optionally on.click
+                onClick |> Html.ofOption on.click
             ]
 
     static member menu
@@ -46,22 +46,15 @@ type TargetMenu =
                 attr.role "menu"
                 attr.aria ("label", label)
 
-                attr.ref (fun (el: HTMLElement) ->
-                    // The element is not in the document yet when the ref runs.
-                    window.setTimeout (
-                        (fun () ->
-                            let items = rows rowClass el
+                attr.onMount (fun el ->
+                    let items = rows rowClass el
 
-                            items
-                            |> Array.tryFind (fun item ->
-                                item.classList.contains activeClass
-                            )
-                            |> Option.orElse (Array.tryHead items)
-                            |> Option.iter (fun item -> item.focus ())
-                        ),
-                        0
+                    items
+                    |> Array.tryFind (fun item ->
+                        item.classList.contains activeClass
                     )
-                    |> ignore
+                    |> Option.orElse (Array.tryHead items)
+                    |> Option.iter (fun item -> item.focus ())
                 )
 
                 on.keyDown (fun event ->
@@ -127,7 +120,7 @@ type TargetMenu =
                 attr.className c.``target-menu__footer``
                 attr.role "menuitem"
 
-                onClick |> optionally on.click
+                onClick |> Html.ofOption on.click
 
                 Html.text text
             ]

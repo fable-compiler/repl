@@ -3,7 +3,6 @@ module Prelude
 
 open Fable.Core
 open Fable.Core.JsInterop
-open Fable.Ripple.Dom
 open Glutinum.Web
 open type Glutinum.Web.Exports
 
@@ -22,11 +21,6 @@ module Platform =
 /// A file under public/, prefixed with Vite's `base`, which is /repl/ once deployed.
 let served (path: string) : string =
     emitJsExpr path "import.meta.env.BASE_URL + $0"
-
-let optionally (render: 'a -> DomItem) (value: 'a option) =
-    match value with
-    | Some value -> render value
-    | None -> Html.none
 
 [<RequireQualifiedAccess>]
 module LZString =

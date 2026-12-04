@@ -21,7 +21,7 @@ type Panel =
                     ]
 
                 modifier
-                |> optionally (fun (name, isOn) ->
+                |> Html.ofOption (fun (name, isOn) ->
                     attr.toggleClass (name, isOn)
                 )
 
@@ -65,7 +65,7 @@ type Panel =
                 attr.className c.panel__tab
                 attr.toggleClass (c.``panel__tab--active``, isActive)
 
-                onClick |> optionally on.click
+                onClick |> Html.ofOption on.click
 
                 Html.fragment content
             ]

@@ -56,7 +56,7 @@ type Sidebar =
             [
                 attr.className c.sidebar__item
                 attr.custom ("title", label)
-                attr.custom ("aria-label", label)
+                attr.aria ("label", label)
 
                 on.click (fun _ -> onToggle ())
 
