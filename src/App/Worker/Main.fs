@@ -99,8 +99,26 @@ let private libraryFor (language: string) (libraryUrl: string) =
     | "beam" -> "fable-library-beam"
     | _ -> libraryUrl
 
-type private Writer(served: Map<string, string>, language: string) =
+/// An inlined member keeps its fable-library import relative to the folder the library was precompiled in.
+let private libraryFile =
+    System.Text.RegularExpressions.Regex "/fable-library-js[^/]*/(.+)$"
+
+type private Writer
+    (served: Map<string, string>, language: string, libraryUrl: string) =
     let builder = System.Text.StringBuilder()
+
+    let resolve (path: string) =
+        let path = normalize path
+
+        match Map.tryFind path served with
+        | Some url -> url
+        | None ->
+            let found = libraryFile.Match path
+
+            if found.Success then
+                $"%s{libraryUrl}/%s{found.Groups[1].Value}"
+            else
+                path
 
     interface IWriter with
         member _.Write(text) =
@@ -115,7 +133,7 @@ type private Writer(served: Map<string, string>, language: string) =
                     .Replace(".py", "")
                     .ToLowerInvariant()
             | "js"
-            | "ts" -> Map.tryFind (normalize path) served |> Option.defaultValue path
+            | "ts" -> resolve path
             | _ -> path
 
         member _.AddSourceMapping(_) = ()
@@ -333,7 +351,7 @@ let private compile
                     )
                 )
 
-            let writer = new Writer(ready.Served, language)
+            let writer = new Writer(ready.Served, language, libraryUrl)
 
             do!
                 ready.Manager.PrintTargetAst(fable, writer)
