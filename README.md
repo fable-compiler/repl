@@ -21,6 +21,14 @@ Build the production site into `src/App/dist`:
 ./build.sh build
 ```
 
+Build the site and run the browser tests in `tests/Browser`:
+
+```sh
+./build.sh test
+```
+
+Add `--skip-build` to test the site already in `src/App/dist`. The tests open every example in headless Chromium and check that it compiles and renders. They also check the editor features: completion, hover, rename, go to definition and error reporting.
+
 On Windows, use `build.bat` instead of `./build.sh`.
 
 ## Release
@@ -40,7 +48,7 @@ To update the Fable compiler, run the [Update Fable NPM packages](https://github
 2. Register the file in `src/App/Examples.fs`, under one of the categories.
 3. Optional: add a stylesheet to `src/Examples/shared` or next to the example, and reference it in the `Css` field.
 
-The build fails if a file in `src/Examples` is not registered in `src/App/Examples.fs`, or if an example does not compile against its library set.
+The build fails if a file in `src/Examples` is not registered in `src/App/Examples.fs`, or if an example does not compile against its library set. `./build.sh test` picks up a new example from the sidebar without changes.
 
 ## Add a library set
 

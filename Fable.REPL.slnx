@@ -5,6 +5,9 @@
   <Folder Name="/src/">
     <Project Path="src/App/App.fsproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Browser/Browser.Tests.fsproj" />
+  </Folder>
   <Folder Name="/examples/">
     <Project Path="src/Examples/Ripple/Examples.Ripple.fsproj" />
     <Project Path="src/Examples/React/Examples.React.fsproj" />

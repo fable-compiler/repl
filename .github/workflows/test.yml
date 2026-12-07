@@ -1,4 +1,4 @@
-# Build the project on every pull request, and on every push to the main branch.
+# Build and test the project on every pull request, and on every push to the main branch.
 #
 # The "easybuild-shipit.yml" workflow waits for this one to succeed before preparing a release,
 # so if you rename this workflow, remember to update the "workflows" filter over there as well.
@@ -26,5 +26,5 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Build
-        run: ./build.sh build
+      - name: Build and test
+        run: ./build.sh test

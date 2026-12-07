@@ -3,6 +3,7 @@ module Build.Main
 open SimpleExec
 open Build.Commands.Build
 open Build.Commands.Watch
+open Build.Commands.Test
 open Spectre.Console.Cli
 
 [<EntryPoint>]
@@ -19,6 +20,7 @@ let main args =
 
         config.AddCommand<WatchCommand>("watch") |> ignore
         config.AddCommand<BuildCommand>("build") |> ignore
+        config.AddCommand<TestCommand>("test") |> ignore
 
     )
 

@@ -47,6 +47,7 @@ src/App/CssClasses.fs
 
 # Fable output
 src/App/fableBuild/
+tests/Browser/fableBuild/
 
 # fable precompile cache
 .precompile/
