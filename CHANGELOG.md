@@ -1,5 +1,5 @@
 ---
-last_commit_released: 1ae665273019a6fc0456e9adfea355879a8d2fd0
+last_commit_released: 08e7bf5c4df6f0d732ade881abacb130451a3f1e
 name: Fable REPL
 updaters:
   - regex:
@@ -13,6 +13,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## 5.2.0 - 2026-12-08
+
+### 🚀 Features
+
+* Adopt Fable.Ripple beta.9 / Dom beta.12 improvements ([e7ca8a8](https://github.com/fable-compiler/repl/commit/e7ca8a891ac0885cc8300be15cc1c1576d3fda03))
+* Show the content of imported files (#252) ([08e7bf5](https://github.com/fable-compiler/repl/commit/08e7bf5c4df6f0d732ade881abacb130451a3f1e))
+
+### 🐞 Bug Fixes
+
+* Reset resize handles to their default size on double-click ([a1f92de](https://github.com/fable-compiler/repl/commit/a1f92de6f5be972df6d94ba10fe2fc009b79ad23))
+* Resolve fable-library imports of inlined precompiled members ([dde1072](https://github.com/fable-compiler/repl/commit/dde107247d7380cbabf7a30d8348ca3c044c9099))
+
+<strong><small>[View changes on Github](https://github.com/fable-compiler/repl/compare/1ae665273019a6fc0456e9adfea355879a8d2fd0..08e7bf5c4df6f0d732ade881abacb130451a3f1e)</small></strong>
 
 ## 5.1.0 - 2026-12-03
 
