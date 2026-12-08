@@ -90,6 +90,32 @@ let tests =
             )
 
             testPage (
+                "holding Ctrl underlines the name under the mouse when it has a declaration",
+                slow,
+                fun page ->
+                    promise {
+                        let underlined = page.locator ".console .cm-definition-link"
+                        let line = page.locator ".console .cm-line:has-text('createAtom(0)')"
+
+                        do! showGenerated page
+                        do! line.hoverText "createAtom"
+                        do! assertLocator underlined (haveCount 0)
+
+                        do! page.keyDown "Control"
+                        do! assertLocator underlined (haveText "createAtom" >>. haveCSS "cursor" "pointer")
+
+                        do! line.hoverText "export"
+                        do! assertLocator underlined (haveCount 0)
+
+                        do! line.hoverText "createAtom"
+                        do! assertLocator underlined (haveCount 1)
+
+                        do! page.keyUp "Control"
+                        do! assertLocator underlined (haveCount 0)
+                    }
+            )
+
+            testPage (
                 "the Imports menu opens files of a library set",
                 slow,
                 fun page ->

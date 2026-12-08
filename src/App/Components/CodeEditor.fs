@@ -106,6 +106,8 @@ type CodeEditor =
             ]
             (fun view ->
                 follow view text
+                REPL.CodeMirror.ImportLinks.underlineOnMod importer view
+
                 importer
                 |> Option.iter (fun url ->
                     REPL.CodeMirror.ImportLinks.followReveal url view

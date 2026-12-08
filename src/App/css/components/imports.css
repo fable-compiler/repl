@@ -229,7 +229,15 @@
 }
 
 .code-editor .cm-import-link:hover,
-.code-editor .cm-import-link:hover * {
+.code-editor .cm-import-link:hover *,
+.code-editor .cm-definition-link,
+.code-editor .cm-definition-link * {
     color: var(--accent);
     text-decoration-color: var(--accent);
+}
+
+.code-editor .cm-definition-link {
+    text-decoration: underline var(--accent);
+    text-underline-offset: 3px;
+    cursor: pointer;
 }
