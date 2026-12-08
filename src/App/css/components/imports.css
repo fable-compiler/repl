@@ -1,0 +1,235 @@
+.imports__view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.imports__strip {
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.imports__strip .panel__tab {
+    flex: none;
+}
+
+@media (min-width: 900px) {
+    .imports__strip {
+        scroll-padding-left: 160px;
+    }
+
+    .imports__strip > .panel__tab:nth-of-type(2) {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+    }
+
+    .imports__strip > .panel__tab:nth-of-type(2):not(.panel__tab--active, :hover) {
+        background: var(--surface-2);
+    }
+}
+
+.imports__tab {
+    flex: none;
+    position: relative;
+    display: flex;
+}
+
+.imports__tab .panel__tab {
+    padding-right: 32px;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+}
+
+.imports__tab-package {
+    max-width: 110px;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    color: var(--ink-3);
+    text-overflow: ellipsis;
+}
+
+.imports__close {
+    position: absolute;
+    top: calc((var(--panel-header-height) - 20px) / 2);
+    right: var(--space-2);
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    --icon-size: 12px;
+}
+
+.imports__close:hover {
+    background: var(--line);
+    color: var(--ink);
+}
+
+.imports__button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-left: var(--border-width) solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    --icon-size: 14px;
+}
+
+.imports__button:hover,
+.imports__button[aria-expanded="true"] {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.imports__strip .panel__tab:focus-visible,
+.imports__close:focus-visible,
+.imports__button:focus-visible,
+.imports__item:focus-visible {
+    outline-offset: -2px;
+}
+
+.imports__count {
+    min-width: 18px;
+    padding: 1px var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--tint-accent-strong);
+    color: var(--accent);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    text-align: center;
+}
+
+.imports__group {
+    padding: var(--space-2);
+}
+
+.imports__group + .imports__group {
+    padding-top: 0;
+}
+
+.imports__package {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--ink-3);
+}
+
+.imports__item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-align: left;
+    cursor: pointer;
+}
+
+.imports__item:hover,
+.imports__item--active {
+    background: var(--tint-accent);
+}
+
+.imports__file {
+    flex: none;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.imports__names {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ink-3);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.imports__path {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-5);
+    max-height: 40%;
+    overflow-y: auto;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: var(--border-width) solid var(--line);
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+}
+
+.imports__used {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+    color: var(--ink-3);
+}
+
+.imports__name {
+    max-width: 100%;
+    overflow: hidden;
+    padding: 1px var(--space-2);
+    border: var(--border-width) solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.imports__name:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.imports__message {
+    padding: var(--space-5);
+    color: var(--ink-2);
+}
+
+/* The panel clips its content, so the menu has to fit inside it. */
+.console .target-menu {
+    top: calc(var(--panel-header-height) + var(--space-1));
+    right: var(--space-2);
+    width: min(420px, calc(100% - 2 * var(--space-2)));
+    max-height: calc(100% - var(--panel-header-height) - 2 * var(--space-2));
+    overflow-y: auto;
+}
+
+.code-editor .cm-import-link {
+    text-decoration: underline dotted var(--ink-3);
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.code-editor .cm-import-link:hover,
+.code-editor .cm-import-link:hover * {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+}

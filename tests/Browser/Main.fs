@@ -12,7 +12,7 @@ let main _ =
         if List.isEmpty examples then
             failwith "The examples sidebar lists no example"
 
-        runTests [ Examples.tests examples; Workspace.tests; Editor.tests ] |> ignore
+        runTests [ Examples.tests examples; Workspace.tests; Editor.tests; Imports.tests ] |> ignore
     }
     |> Promise.start
 

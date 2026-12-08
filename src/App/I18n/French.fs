@@ -141,6 +141,11 @@ let strings: Strings =
         StatusCompiled = "Compilé"
         StatusIdle = "En attente"
         Generated = fun target -> $"%s{target} généré"
+        Imports = "Imports"
+        UsedByYourCode = "Utilisé par votre code :"
+        CloseFile = fun file -> $"Fermer %s{file}"
+        FileNotLoaded =
+            fun file reason -> $"Impossible de charger %s{file} : %s{reason}"
 
         CopyFailed =
             "Impossible de copier le lien. Copiez-le depuis la barre d'adresse."

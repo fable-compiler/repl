@@ -8,6 +8,7 @@
         <Compile Include="Examples.fs" />
         <Compile Include="Workspace.fs" />
         <Compile Include="Editor.fs" />
+        <Compile Include="Imports.fs" />
         <Compile Include="Main.fs" />
     </ItemGroup>
     <ItemGroup>

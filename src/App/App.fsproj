@@ -28,6 +28,7 @@
         <Compile Include="State/ExampleCategories.fs" />
         <Compile Include="State/Compiler.fs" />
         <Compile Include="State/Preview.fs" />
+        <Compile Include="State/ImportedFiles.fs" />
         <Compile Include="Components/Button.fs" />
         <Compile Include="Components/ContextMenu.fs" />
         <Compile Include="CodeMirror/FSharpMode.fs" />
@@ -38,9 +39,11 @@
         <Compile Include="CodeMirror/Completion.fs" />
         <Compile Include="CodeMirror/Decorations.fs" />
         <Compile Include="CodeMirror/Navigation.fs" />
+        <Compile Include="CodeMirror/ImportLinks.fs" />
         <Compile Include="Components/EditorMenu.fs" />
         <Compile Include="Components/CodeEditor.fs" />
         <Compile Include="Components/Panel.fs" />
+        <Compile Include="Components/Imports.fs" />
         <Compile Include="Components/TargetOption.fs" />
         <Compile Include="Components/PresetOption.fs" />
         <Compile Include="Components/Navbar.fs" />

@@ -131,6 +131,11 @@ let strings: Strings =
         StatusCompiled = "Скомпилировано"
         StatusIdle = "Ожидание"
         Generated = fun target -> $"Сгенерированный %s{target}"
+        Imports = "Импорты"
+        UsedByYourCode = "Использует ваш код:"
+        CloseFile = fun file -> $"Закрыть %s{file}"
+        FileNotLoaded =
+            fun file reason -> $"Не удалось загрузить %s{file}: %s{reason}"
 
         CopyFailed =
             "Не удалось скопировать ссылку. Скопируйте её из адресной строки."
