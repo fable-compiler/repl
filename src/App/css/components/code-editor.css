@@ -106,6 +106,17 @@
     text-underline-offset: 3px;
 }
 
+.code-editor .cm-definition-link {
+    text-decoration: underline var(--accent);
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.code-editor .cm-definition-link,
+.code-editor .cm-definition-link * {
+    color: var(--accent);
+}
+
 /* The info panel is laid out beside the list, outside the box .cm-tooltip clips. */
 .code-editor .cm-tooltip-autocomplete {
     overflow: visible;

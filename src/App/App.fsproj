@@ -38,6 +38,7 @@
         <Compile Include="CodeMirror/Tooltips.fs" />
         <Compile Include="CodeMirror/Completion.fs" />
         <Compile Include="CodeMirror/Decorations.fs" />
+        <Compile Include="CodeMirror/ModHover.fs" />
         <Compile Include="CodeMirror/Navigation.fs" />
         <Compile Include="CodeMirror/ImportLinks.fs" />
         <Compile Include="Components/EditorMenu.fs" />

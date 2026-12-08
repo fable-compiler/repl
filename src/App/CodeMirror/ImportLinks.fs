@@ -5,14 +5,11 @@ open Fable.Core.JsInterop
 open Fable.Ripple
 open Glutinum
 open Glutinum.Web
-open type Glutinum.Web.Exports
 open REPL.State
 
 open REPL.CodeMirror.Interop
 
 let private editorView: obj = import "EditorView" "@codemirror/view"
-
-let private stateEffect: obj = import "StateEffect" "@codemirror/state"
 
 let private syntaxTree: CodemirrorState.EditorState -> obj =
     import "syntaxTree" "@codemirror/language"
@@ -73,18 +70,6 @@ type private Usage =
     }
 
 let private variableAt (view: CodemirrorView.EditorView) (x: float, y: float) =
-    // posAtCoords answers for the empty space after a line too.
-    let covers (from: int) (until: int) =
-        let start = view?coordsAtPos (from, 1)
-        let stop = view?coordsAtPos (until, -1)
-
-        not (isNullOrUndefined start)
-        && not (isNullOrUndefined stop)
-        && x >= start?left
-        && x <= stop?right
-        && y >= start?top
-        && y <= stop?bottom
-
     view.posAtCoords (Coords.Create(x = x, y = y))
     |> Option.bind (fun offset ->
         let tree = syntaxTree view.state
@@ -98,7 +83,10 @@ let private variableAt (view: CodemirrorView.EditorView) (x: float, y: float) =
             let from: int = node?from
             let until: int = node?``to``
 
-            if node?name = "VariableName" && covers from until then
+            if
+                node?name = "VariableName"
+                && ModHover.covers view (x, y) (from, until)
+            then
                 Some(from, until)
             else
                 None
@@ -159,95 +147,13 @@ let private onClick importer (event: MouseEvent) (view: CodemirrorView.EditorVie
             | Here offset -> scrollTo view offset
         )
 
-let private setUnderline: obj = stateEffect?define ()
-
-let private underlineMark =
-    CodemirrorView.Decoration.mark (
-        CodemirrorView.MarkDecorationSpec.Create(
-            ``class`` = c.``cm-definition-link``
+let underlineOnMod (importer: string option) =
+    ModHover.follow
+        (fun view point ->
+            usageAt importer view point
+            |> Option.map (fun usage -> usage.From, usage.Until)
         )
-    )
-
-let private underline: CodemirrorState.Extension =
-    let field =
-        CodemirrorState.StateField.define (
-            CodemirrorState.StateFieldSpec.Create(
-                create = (fun _ -> CodemirrorView.Decoration.none),
-                update =
-                    FieldUpdate<_>(fun current transaction ->
-                        let effects: obj[] = transaction?effects
-
-                        match
-                            effects
-                            |> Array.tryFind (fun effect -> effect?is (setUnderline))
-                        with
-                        | Some effect ->
-                            let range: (int * int) option = effect?value
-
-                            match range with
-                            | Some(from, until) ->
-                                decorationSet
-                                    [
-                                        underlineMark.range (
-                                            float from,
-                                            float until
-                                        )
-                                        |> asRange
-                                    ]
-                            | None -> CodemirrorView.Decoration.none
-                        | None when transaction.docChanged ->
-                            CodemirrorView.Decoration.none
-                        | None -> current
-                    ),
-                provide =
-                    fun field -> CodemirrorView.EditorView.decorations.from field
-            )
-        )
-
-    field.extension
-
-let underlineOnMod (importer: string option) (view: CodemirrorView.EditorView) =
-    let mutable pointer: (float * float) option = None
-    let mutable shown: (int * int) option = None
-
-    let update (isMod: bool) =
-        let wanted =
-            if isMod then
-                pointer
-                |> Option.bind (usageAt importer view)
-                |> Option.map (fun usage -> usage.From, usage.Until)
-            else
-                None
-
-        if wanted <> shown then
-            shown <- wanted
-            view?dispatch {| effects = setUnderline?``of`` (wanted) |} |> ignore
-
-    // Keys reach the window only: the pane is not focused by hovering it.
-    let controller: obj = emitJsExpr () "new AbortController()"
-
-    let listen (target: obj) (name: string) (handler: obj -> unit) =
-        target?addEventListener (name, handler, {| signal = controller?signal |})
-        |> ignore
-
-    listen view.dom "mousemove" (fun event ->
-        pointer <- Some(event?clientX, event?clientY)
-        update (Platform.isMod (unbox<MouseEvent> event))
-    )
-
-    listen view.dom "mouseleave" (fun _ ->
-        pointer <- None
-        update false
-    )
-
-    let onKey event =
-        update (Platform.isMod (unbox<KeyboardEvent> event))
-
-    listen window "keydown" onKey
-    listen window "keyup" onKey
-    listen window "blur" (fun _ -> update false)
-
-    Signal.onCleanup (fun () -> controller?abort () |> ignore)
+        (fun _ _ -> Promise.lift true)
 
 /// `importer` is the URL of the file shown, or None for the generated code.
 let links (importer: string option) : CodemirrorState.Extension list =
@@ -280,7 +186,7 @@ let links (importer: string option) : CodemirrorState.Extension list =
 
     [
         field.extension
-        underline
+        ModHover.underline
         clicks
     ]
 

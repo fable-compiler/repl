@@ -127,6 +127,34 @@ let tests =
             )
 
             testPage (
+                "holding Ctrl underlines a symbol declared in the file",
+                slow,
+                fun page ->
+                    promise {
+                        let underlined = (editor page).locator ".cm-definition-link"
+
+                        do! start page
+                        do! write page greeting
+                        do! waitFor ((symbol page "greet").last ())
+
+                        let usage = (editor page).locator ".cm-line:has-text('let message')"
+                        do! usage.hoverText "greet"
+                        do! page.keyDown "Control"
+
+                        do! assertLocator underlined (haveText "greet" >>. haveCSS "cursor" "pointer")
+
+                        do! (editor page).locator(".cm-line:has-text('printfn')").hoverText "printfn"
+                        do! assertLocator underlined (haveCount 0)
+
+                        do! usage.hoverText "greet"
+                        do! assertLocator underlined (haveCount 1)
+
+                        do! page.keyUp "Control"
+                        do! assertLocator underlined (haveCount 0)
+                    }
+            )
+
+            testPage (
                 "a type error is reported in the editor and in Problems",
                 slow,
                 fun page ->

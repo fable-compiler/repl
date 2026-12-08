@@ -159,6 +159,7 @@ type CodeEditor =
                     REPL.CodeMirror.Decorations.semanticField.extension
                 )
                 REPL.CodeMirror.Navigation.goToDefinitionOnModClick
+                REPL.CodeMirror.ModHover.underline
                 REPL.Components.EditorMenu.opener
                 REPL.CodeMirror.Tooltips.hover
                 REPL.CodeMirror.Completion.completions
@@ -175,4 +176,5 @@ type CodeEditor =
                 )
 
                 REPL.CodeMirror.Decorations.pushDiagnostics view
+                REPL.CodeMirror.Navigation.underlineOnMod view
             )
