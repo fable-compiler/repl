@@ -85,7 +85,14 @@ let private surface
 
 type CodeEditor =
 
-    static member readOnly(text: Signal<string>, language: Signal<Language>) =
+    /// `importer` is the URL of the file shown, or None for the generated code.
+    static member readOnly
+        (
+            text: Signal<string>,
+            language: Signal<Language>,
+            importer: string option
+        )
+        =
         surface
             [
                 c.``code-editor``
@@ -93,8 +100,17 @@ type CodeEditor =
             ]
             text
             [ followCompartment language languageExtensions ]
-            [ CodemirrorState.EditorState.readOnly.``of`` true ]
-            (fun view -> follow view text)
+            [
+                CodemirrorState.EditorState.readOnly.``of`` true
+                yield! REPL.CodeMirror.ImportLinks.links importer
+            ]
+            (fun view ->
+                follow view text
+                importer
+                |> Option.iter (fun url ->
+                    REPL.CodeMirror.ImportLinks.followReveal url view
+                )
+            )
 
     static member replace(text: string) =
         current |> Option.iter (fun view -> setDoc view text)

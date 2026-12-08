@@ -119,6 +119,10 @@ type Strings =
         StatusCompiled: string
         StatusIdle: string
         Generated: string -> string
+        Imports: string
+        UsedByYourCode: string
+        CloseFile: string -> string
+        FileNotLoaded: string -> string -> string
 
         CopyFailed: string
         OpenedFirstExample: string -> string

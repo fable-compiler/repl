@@ -95,6 +95,7 @@ let private loadPreset (preset: REPL.Presets.Preset) =
 
 let switchTo (preset: REPL.Presets.Preset) =
     Preview.reset ()
+    ImportedFiles.closeAll ()
     currentExample.Set ""
     loadPreset preset
 
@@ -149,6 +150,7 @@ let share _ =
     |> Promise.catchEnd (fun _ -> shareNotice.Set(Some Language.t.CopyFailed))
 
 let show (shared: REPL.ShareLink.Shared) =
+    ImportedFiles.closeAll ()
     code.Set shared.Code
     CodeEditor.replace shared.Code
     html.Set(shared.Html |> Option.defaultValue REPL.Examples.defaultHtml)
@@ -159,6 +161,7 @@ let show (shared: REPL.ShareLink.Shared) =
     shared.Target |> Option.iter Store.target.Set
 
 let load (key: string) (example: REPL.Examples.Example) =
+    ImportedFiles.closeAll ()
     code.Set example.Code
     CodeEditor.replace example.Code
     html.Set example.Html

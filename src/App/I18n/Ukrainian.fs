@@ -129,6 +129,11 @@ let strings: Strings =
         StatusCompiled = "Скомпільовано"
         StatusIdle = "Очікування"
         Generated = fun target -> $"Згенерований %s{target}"
+        Imports = "Імпорти"
+        UsedByYourCode = "Використовує ваш код:"
+        CloseFile = fun file -> $"Закрити %s{file}"
+        FileNotLoaded =
+            fun file reason -> $"Не вдалося завантажити %s{file}: %s{reason}"
 
         CopyFailed =
             "Не вдалося скопіювати посилання. Скопіюйте його з адресного рядка."

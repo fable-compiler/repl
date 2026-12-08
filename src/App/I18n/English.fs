@@ -137,6 +137,11 @@ let strings: Strings =
         StatusCompiled = "Compiled"
         StatusIdle = "Idle"
         Generated = fun target -> $"Generated %s{target}"
+        Imports = "Imports"
+        UsedByYourCode = "Used by your code:"
+        CloseFile = fun file -> $"Close %s{file}"
+        FileNotLoaded =
+            fun file reason -> $"Could not load %s{file}: %s{reason}"
 
         CopyFailed =
             "The link could not be copied. Copy it from the address bar."

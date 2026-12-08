@@ -131,6 +131,11 @@ let strings: Strings =
         StatusCompiled = "Компиляцияланды"
         StatusIdle = "Күту"
         Generated = fun target -> $"Жасалған %s{target}"
+        Imports = "Импорттар"
+        UsedByYourCode = "Кодыңыз қолданады:"
+        CloseFile = fun file -> $"%s{file} файлын жабу"
+        FileNotLoaded =
+            fun file reason -> $"%s{file} файлын жүктеу мүмкін болмады: %s{reason}"
 
         CopyFailed =
             "Сілтеме көшірілмеді. Оны браузердің адрес жолынан көшіріп алыңыз."

@@ -2,29 +2,176 @@ module REPL.Views.OutputPanel
 
 open Fable.Ripple
 open Fable.Ripple.Dom
+open Glutinum.Web
+open type Glutinum.Web.Exports
 open REPL.Components.CodeEditor
 open REPL.Components.Console
+open REPL.Components.Imports
 open REPL.Components.Output
 open REPL.Components.Panel
+open REPL.Components.TargetMenu
 open REPL.State
 open REPL.I18n
 
 module Store = REPL.State.Settings
 
-let private showGenerated = Var.create false
-
 let runsInBrowser = Store.target.Signal |> Signal.map _.RunsInBrowser
 
 /// Nothing writes to the console for a target the browser cannot run.
-let private isGenerated =
+let private shownTab =
     Signal.map2
-        (fun wanted runs -> wanted || not runs)
-        showGenerated
+        (fun tab runs ->
+            if runs then
+                tab
+            else
+                OutputTab.Generated
+        )
+        ImportedFiles.currentTab
         runsInBrowser
+
+let private isShown (tab: OutputTab) =
+    shownTab |> Signal.map (fun current -> current = tab)
 
 let selectConsole () =
     if runsInBrowser.Peek() then
-        showGenerated.Set false
+        ImportedFiles.select OutputTab.Console
+
+let private menuOpen = Var.create false
+
+let private importsMenu =
+    {
+        Id = "imports-menu"
+        Anchor = ""
+        Label = Language.t.Imports
+        RowClass = c.imports__item
+        ActiveClass = c.``imports__item--active``
+    }
+
+let private closeMenu () =
+    menuOpen.Set false
+
+    document.querySelector<HTMLElement> $".{c.imports__button}"
+    |> Option.iter (fun button -> button.focus ())
+
+let private hasImports =
+    ImportedFiles.direct |> Signal.map (fun files -> not files.IsEmpty)
+
+let private describe (url: string) =
+    ImportedFiles.direct.Value
+    |> List.tryFind (fun file -> file.Url = url)
+    |> Option.defaultWith (fun () ->
+        ImportedFiles.describe Compiler.fableVersion.Value url []
+    )
+
+let private importedTab (url: string) =
+    let file = Signal.untracked (fun () -> describe url)
+    let tab = OutputTab.Imported url
+
+    let isAmbiguous =
+        ImportedFiles.openFiles
+        |> Signal.map (
+            List.exists (fun other ->
+                other <> url && other.EndsWith $"/%s{file.FileName}"
+            )
+        )
+
+    Imports.tab (
+        file,
+        isShown tab,
+        isAmbiguous,
+        (fun () -> ImportedFiles.select tab),
+        fun () -> ImportedFiles.close url
+    )
+
+let private tabs (target: REPL.Targets.Target) =
+    Panel.tabs
+        [
+            Html.div
+                [
+                    attr.className c.imports__strip
+
+                    Panel.tab (
+                        [ Html.text Language.t.Console ],
+                        isActive = isShown OutputTab.Console,
+                        onClick =
+                            fun _ -> ImportedFiles.select OutputTab.Console
+                    )
+
+                    Panel.tab (
+                        [ Html.text (Language.t.Generated target.Name) ],
+                        isActive = isShown OutputTab.Generated,
+                        onClick =
+                            fun _ -> ImportedFiles.select OutputTab.Generated
+                    )
+
+                    Html.each (
+                        ImportedFiles.openFiles |> Signal.map Array.ofList,
+                        id,
+                        importedTab
+                    )
+                ]
+
+            Html.show (
+                hasImports,
+                fun () ->
+                    Imports.button (
+                        ImportedFiles.direct |> Signal.map List.length,
+                        importsMenu.Id,
+                        menuOpen,
+                        fun _ -> menuOpen.Set(not (menuOpen.Peek()))
+                    )
+            )
+        ]
+
+let private importsPopover () =
+    let shown = shownTab.Peek()
+
+    let groups =
+        ImportedFiles.direct.Value
+        |> List.groupBy _.Package
+        |> List.map (fun (package, files) ->
+            Imports.group (
+                package,
+                files
+                |> List.map (fun file ->
+                    Imports.item (
+                        file,
+                        (shown = OutputTab.Imported file.Url),
+                        fun () ->
+                            closeMenu ()
+                            ImportedFiles.openFile file.Url None
+                    )
+                )
+            )
+        )
+
+    TargetMenu.menu (closeMenu, groups, importsMenu)
+
+let private importedFile (url: string) =
+    Imports.view
+        [
+            Html.dynamic (fun () ->
+                Imports.path (
+                    describe url,
+                    fun name -> ImportedFiles.openFile url (Some name)
+                )
+            )
+
+            Html.dynamic (fun () ->
+                match (ImportedFiles.contentOf url).Value with
+                | FileContent.Loading -> Imports.message Language.t.Loading
+                | FileContent.Failed reason ->
+                    Imports.message (
+                        Language.t.FileNotLoaded (describe url).Path reason
+                    )
+                | FileContent.Loaded text ->
+                    CodeEditor.readOnly (
+                        Signal.constant text,
+                        Signal.constant Language.JavaScript,
+                        Some url
+                    )
+            )
+        ]
 
 let outputPanel () =
     Panel.panel (
@@ -58,23 +205,7 @@ let consolePanel =
                 let target = Store.target.Signal.Value
 
                 if target.RunsInBrowser then
-                    Panel.tabs
-                        [
-                            Panel.tab (
-                                [ Html.text Language.t.Console ],
-                                isActive = (isGenerated |> Signal.map not),
-                                onClick = fun _ -> showGenerated.Set false
-                            )
-                            Panel.tab (
-                                [
-                                    Html.text (
-                                        Language.t.Generated target.Name
-                                    )
-                                ],
-                                isActive = isGenerated,
-                                onClick = fun _ -> showGenerated.Set true
-                            )
-                        ]
+                    tabs target
                 else
                     Panel.header
                         [
@@ -85,12 +216,15 @@ let consolePanel =
             )
 
             Html.dynamic (fun () ->
-                if isGenerated.Value then
+                match shownTab.Value with
+                | OutputTab.Generated ->
                     CodeEditor.readOnly (
                         Compiler.generated,
-                        Store.target.Signal |> Signal.map Language.ofTarget
+                        Store.target.Signal |> Signal.map Language.ofTarget,
+                        None
                     )
-                else
+                | OutputTab.Imported url -> importedFile url
+                | OutputTab.Console ->
                     Console.body
                         [
                             Html.each (
@@ -107,6 +241,16 @@ let consolePanel =
                                     )
                             )
                         ]
+            )
+
+            Html.show (
+                Signal.map2 (&&) menuOpen hasImports,
+                fun () -> TargetMenu.scrim (fun _ -> closeMenu ())
+            )
+
+            Html.show (
+                Signal.map2 (&&) menuOpen hasImports,
+                importsPopover
             )
         ]
     )
