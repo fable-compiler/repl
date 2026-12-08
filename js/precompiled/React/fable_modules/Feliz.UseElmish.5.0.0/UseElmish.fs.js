@@ -256,15 +256,12 @@ export function React_useElmish_Z6C327F2E(program, arg, dependencies) {
     const queuedMessages = patternInput_1[3];
     const dispatch = patternInput_1[1];
     const dependencies_1 = [state];
-    useEffect(() => {
-        const setup = (() => {
+    useEffect(() => (() => {
         Util_ElmishState$3__BeginMountCycle(state);
         return () => {
             Util_ElmishState$3__DisposeOnUnmount(state);
         };
-    })();
-        return setup;
-        }, dependencies_1);;
+    })(), dependencies_1);;
     useEffect(() => {
         if (subscribed && (queuedMessages.length > 0)) {
             let enumerator = getEnumerator(queuedMessages);

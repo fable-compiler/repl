@@ -1,6 +1,6 @@
 
 import { disposeSafe, getEnumerator, defaultOf } from "../../../../repl/fable-library-js/Util.js";
-import { codec as codec_1 } from "../Thoth.Json.Core.0.10.0/Encode.fs.js";
+import { codec as codec_1 } from "../Thoth.Json.Core.0.10.1/Encode.fs.js";
 
 export const helpers = {
     encodeString(value) {

@@ -2,7 +2,7 @@
 import { Record } from "../../../../repl/fable-library-js/Types.js";
 import { class_type, record_type, bool_type } from "../../../../repl/fable-library-js/Reflection.js";
 import { Operators_IsNull } from "../../../../repl/fable-library-js/FSharp.Core.js";
-import { errorToString, Helpers_prependPath, codec as codec_2, Advanced_fromValue } from "../Thoth.Json.Core.0.10.0/Decode.fs.js";
+import { errorToString, Helpers_prependPath, codec as codec_2, Advanced_fromValue } from "../Thoth.Json.Core.0.10.1/Decode.fs.js";
 import { FSharpResult$2 } from "../../../../repl/fable-library-js/Result.js";
 import { Exception } from "../../../../repl/fable-library-js/Util.js";
 
