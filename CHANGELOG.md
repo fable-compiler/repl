@@ -1,5 +1,5 @@
 ---
-last_commit_released: 08e7bf5c4df6f0d732ade881abacb130451a3f1e
+last_commit_released: 08991fa6654f2c70cac8662b496478daaefe9a2a
 name: Fable REPL
 updaters:
   - regex:
@@ -13,6 +13,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## 5.3.0 - 2026-12-09
+
+### 🚀 Features
+
+* Show what Ctrl/Cmd+click can follow (#254) ([08991fa](https://github.com/fable-compiler/repl/commit/08991fa6654f2c70cac8662b496478daaefe9a2a))
+
+<strong><small>[View changes on Github](https://github.com/fable-compiler/repl/compare/08e7bf5c4df6f0d732ade881abacb130451a3f1e..08991fa6654f2c70cac8662b496478daaefe9a2a)</small></strong>
 
 ## 5.2.0 - 2026-12-08
 
