@@ -183,3 +183,45 @@ let goToDefinitionOnModClick: CodemirrorState.Extension =
                 )
         )
     )
+
+let private symbolAt (view: CodemirrorView.EditorView) (x: float, y: float) =
+    view.posAtCoords (Coords.Create(x = x, y = y))
+    |> Option.bind (fun offset ->
+        let mutable found = None
+
+        let marks = view.state.field REPL.CodeMirror.Decorations.semanticField
+
+        marks.between (
+            offset,
+            offset,
+            fun from until mark ->
+                let range = int from, int until
+
+                if
+                    mark.spec?``class`` <> c.``cm-semantic-constant``
+                    && ModHover.covers view (x, y) range
+                then
+                    found <- Some range
+
+                U2.Case1()
+        )
+
+        found
+    )
+
+let underlineOnMod (view: CodemirrorView.EditorView) =
+    ModHover.follow
+        symbolAt
+        (fun view (from, until) ->
+            let line, column, lineText =
+                positionOf view.state (from + (until - from + 1) / 2)
+
+            REPL.State.Compiler.declaration line column lineText
+            |> Promise.map (fun found ->
+                match found with
+                | Protocol.DeclaredAt location ->
+                    location.FileName = Protocol.fileName
+                | _ -> false
+            )
+        )
+        view

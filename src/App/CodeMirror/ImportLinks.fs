@@ -1,6 +1,5 @@
 module REPL.CodeMirror.ImportLinks
 
-open System.Text.RegularExpressions
 open Fable.Core
 open Fable.Core.JsInterop
 open Fable.Ripple
@@ -10,27 +9,29 @@ open REPL.State
 
 open REPL.CodeMirror.Interop
 
-let private identifier = Regex @"[\w$]+"
-
 let private editorView: obj = import "EditorView" "@codemirror/view"
+
+let private syntaxTree: CodemirrorState.EditorState -> obj =
+    import "syntaxTree" "@codemirror/language"
+
+let private scrollTo (view: CodemirrorView.EditorView) (offset: int) =
+    view?dispatch
+        {|
+            selection = {| anchor = offset |}
+            effects =
+                editorView?scrollIntoView (
+                    offset,
+                    {|
+                        y = "start"
+                        yMargin = 24
+                    |}
+                )
+        |}
+    |> ignore
 
 let private revealName (view: CodemirrorView.EditorView) (name: string) =
     ImportedFiles.declarationOf name (view.state.doc.toString ())
-    |> Option.iter (fun offset ->
-        view?dispatch
-            {|
-                selection = {| anchor = offset |}
-                effects =
-                    editorView?scrollIntoView (
-                        offset,
-                        {|
-                            y = "start"
-                            yMargin = 24
-                        |}
-                    )
-            |}
-        |> ignore
-    )
+    |> Option.iter (scrollTo view)
 
 let private importsIn
     (importer: string option)
@@ -57,14 +58,65 @@ let private marks importer (state: CodemirrorState.EditorState) =
     )
     |> decorationSet
 
-let private identifierAt (state: CodemirrorState.EditorState) (offset: int) =
-    let _, column, text = positionOf state offset
+type private Definition =
+    | Imported of url: string * name: string
+    | Here of offset: int
 
-    identifier.Matches text
-    |> Seq.tryFind (fun found ->
-        found.Index <= column && column <= found.Index + found.Length
+type private Usage =
+    {
+        From: int
+        Until: int
+        Definition: Definition
+    }
+
+let private variableAt (view: CodemirrorView.EditorView) (x: float, y: float) =
+    view.posAtCoords (Coords.Create(x = x, y = y))
+    |> Option.bind (fun offset ->
+        let tree = syntaxTree view.state
+
+        [
+            1
+            -1
+        ]
+        |> List.tryPick (fun side ->
+            let node = tree?resolveInner (offset, side)
+            let from: int = node?from
+            let until: int = node?``to``
+
+            if
+                node?name = "VariableName"
+                && ModHover.covers view (x, y) (from, until)
+            then
+                Some(from, until)
+            else
+                None
+        )
     )
-    |> Option.map _.Value
+
+let private usageAt importer (view: CodemirrorView.EditorView) point =
+    variableAt view point
+    |> Option.bind (fun (from, until) ->
+        let name = view.state.doc.sliceString (float from, float until)
+
+        importsIn importer view.state
+        |> List.tryPick (fun found ->
+            found.Names
+            |> List.tryFind (fun imported -> imported.Local = name)
+            |> Option.map (fun imported -> Imported(found.Url, imported.Name))
+        )
+        |> Option.orElseWith (fun () ->
+            view.state.doc.toString ()
+            |> ImportedFiles.declarationOf name
+            |> Option.map Here
+        )
+        |> Option.map (fun definition ->
+            {
+                From = from
+                Until = until
+                Definition = definition
+            }
+        )
+    )
 
 let private followLink importer (view: CodemirrorView.EditorView) (offset: int) =
     let within from until = from <= offset && offset <= until
@@ -80,37 +132,28 @@ let private followLink importer (view: CodemirrorView.EditorView) (offset: int) 
     )
     |> Option.iter (fun (url, name) -> ImportedFiles.openFile url name)
 
-let private goToDefinition
-    importer
-    (view: CodemirrorView.EditorView)
-    (offset: int)
-    =
-    identifierAt view.state offset
-    |> Option.iter (fun word ->
-        importsIn importer view.state
-        |> List.tryPick (fun found ->
-            found.Names
-            |> List.tryFind (fun name -> name.Local = word)
-            |> Option.map (fun name -> found.Url, name.Name)
-        )
-        |> function
-            | Some(url, name) -> ImportedFiles.openFile url (Some name)
-            | None -> revealName view word
-    )
-
 let private onClick importer (event: MouseEvent) (view: CodemirrorView.EditorView) =
     let isLink =
         not (isNull (event.target?closest ("." + c.``cm-import-link``)))
 
-    let at =
+    if isLink && view.state.selection.main.empty then
         view.posAtCoords (Coords.Create(x = event.clientX, y = event.clientY))
+        |> Option.iter (fun offset -> followLink importer view (int offset))
+    elif Platform.isMod event then
+        usageAt importer view (event.clientX, event.clientY)
+        |> Option.iter (fun usage ->
+            match usage.Definition with
+            | Imported(url, name) -> ImportedFiles.openFile url (Some name)
+            | Here offset -> scrollTo view offset
+        )
 
-    match at with
-    | Some offset when isLink && view.state.selection.main.empty ->
-        followLink importer view (int offset)
-    | Some offset when Platform.isMod event ->
-        goToDefinition importer view (int offset)
-    | _ -> ()
+let underlineOnMod (importer: string option) =
+    ModHover.follow
+        (fun view point ->
+            usageAt importer view point
+            |> Option.map (fun usage -> usage.From, usage.Until)
+        )
+        (fun _ _ -> Promise.lift true)
 
 /// `importer` is the URL of the file shown, or None for the generated code.
 let links (importer: string option) : CodemirrorState.Extension list =
@@ -143,6 +186,7 @@ let links (importer: string option) : CodemirrorState.Extension list =
 
     [
         field.extension
+        ModHover.underline
         clicks
     ]
 

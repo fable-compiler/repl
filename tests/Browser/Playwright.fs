@@ -21,6 +21,12 @@ type Page with
     [<Emit("$0.addInitScript(([key, value]) => localStorage.setItem(key, value), [$1, $2])")>]
     member _.store(key: string, value: string) : JS.Promise<unit> = jsNative
 
+    [<Emit("$0.keyboard.down($1)")>]
+    member _.keyDown(key: string) : JS.Promise<unit> = jsNative
+
+    [<Emit("$0.keyboard.up($1)")>]
+    member _.keyUp(key: string) : JS.Promise<unit> = jsNative
+
 type Locator with
 
     [<Emit("$0.click({ button: 'right' })")>]
@@ -38,3 +44,6 @@ type Locator with
     /// A line of CodeMirror does not give every word an element of its own.
     [<Emit("$0.evaluate((line, text) => { const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT); while (walker.nextNode()) { const index = walker.currentNode.data.indexOf(text); if (index >= 0) { const range = document.createRange(); range.setStart(walker.currentNode, index); range.setEnd(walker.currentNode, index + text.length); const word = range.getBoundingClientRect(); const box = line.getBoundingClientRect(); return { x: word.x - box.x + word.width / 2, y: word.y - box.y + word.height / 2 }; } } }, $1).then(position => $0.click({ position, modifiers: ['Control'] }))")>]
     member _.ctrlClickText(text: string) : JS.Promise<unit> = jsNative
+
+    [<Emit("$0.evaluate((line, text) => { const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT); while (walker.nextNode()) { const index = walker.currentNode.data.indexOf(text); if (index >= 0) { const range = document.createRange(); range.setStart(walker.currentNode, index); range.setEnd(walker.currentNode, index + text.length); const word = range.getBoundingClientRect(); const box = line.getBoundingClientRect(); return { x: word.x - box.x + word.width / 2, y: word.y - box.y + word.height / 2 }; } } }, $1).then(position => $0.hover({ position }))")>]
+    member _.hoverText(text: string) : JS.Promise<unit> = jsNative

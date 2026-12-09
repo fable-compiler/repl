@@ -106,6 +106,8 @@ type CodeEditor =
             ]
             (fun view ->
                 follow view text
+                REPL.CodeMirror.ImportLinks.underlineOnMod importer view
+
                 importer
                 |> Option.iter (fun url ->
                     REPL.CodeMirror.ImportLinks.followReveal url view
@@ -157,6 +159,7 @@ type CodeEditor =
                     REPL.CodeMirror.Decorations.semanticField.extension
                 )
                 REPL.CodeMirror.Navigation.goToDefinitionOnModClick
+                REPL.CodeMirror.ModHover.underline
                 REPL.Components.EditorMenu.opener
                 REPL.CodeMirror.Tooltips.hover
                 REPL.CodeMirror.Completion.completions
@@ -173,4 +176,5 @@ type CodeEditor =
                 )
 
                 REPL.CodeMirror.Decorations.pushDiagnostics view
+                REPL.CodeMirror.Navigation.underlineOnMod view
             )
